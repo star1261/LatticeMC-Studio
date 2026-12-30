@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>剂量对比与区域分析 · LatticeMC</title>
+<link rel="stylesheet" href="review.css">
+<script defer src="ct-contours.js"></script>
+<script defer src="dose-overlay.js"></script>
+<script defer src="review-view.js"></script>
+<script defer src="review-stats.js"></script>
+<script defer src="review.js"></script>
+</head>
+<body>
+<header><div class="brand"><svg width="31" height="34" viewBox="0 0 32 34" aria-hidden="true" fill="none" stroke="#70e2d0" stroke-width="1.5"><path d="M16 1 30 9v16l-14 8L2 25V9Z M2 9l14 8 14-8M16 17v16"/><circle cx="16" cy="17" r="4" fill="#70e2d0" stroke="white"/></svg><strong>LatticeMC Studio</strong><i>/</i><h1>剂量对比与区域分析</h1></div>
+<div class="actions"><small class="dot">本机只读</small><button id="refresh">刷新记录</button><a href="experiments.html" target="_blank" rel="noopener">批量实验</a><a href="./#history" target="_blank" rel="noopener">运行记录</a><a href="./">工作台</a></div></header>
+<main>
+<section class="selectors" aria-label="选择任务与计算端">
+<label>病例<select id="case" disabled></select></label>
+<label><span class="a">A</span> 参考结果<select id="a" disabled></select></label>
+<button id="swap" title="交换 A 和 B" aria-label="交换 A 和 B" disabled>⇄</button>
+<label><span class="b">B</span> 对照结果<select id="b" disabled></select></label>
+</section>
+<div id="status" role="status" aria-live="polite">正在查找已完成的剂量结果…</div>
+<div id="error" role="alert" hidden></div>
+<section id="empty" hidden><h2>还没有可分析的记录</h2><p>在工作台导入 CT，完成一次独立剂量网格计分后，就可以在这里重新选择统计区域。相同病例的多个方案可以联动对比。</p><a href="./#cases">查看病例与导入</a></section>
+<section id="catalog" hidden aria-labelledby="catalogTitle">
+ <h2 id="catalogTitle">选择参考结果 A</h2>
+ <div id="catalogRows"></div>
+</section>
+<div id="workspace" hidden>
+<div class="toolbar">
+<div id="orientation" class="segments" role="group" aria-label="切面">
+<button data-axis="xy" aria-pressed="true">横断位</button><button data-axis="xz" aria-pressed="false">冠状位</button><button data-axis="yz" aria-pressed="false">矢状位</button><button data-axis="mpr" aria-pressed="false">三视图</button>
+</div>
+<select id="source" aria-label="三视图的显示内容" hidden><option value="0">A 参考剂量</option><option value="1">B 对照剂量</option><option value="2">B − A 差值</option></select>
+<label>视野<select id="view"><option value="dose">计分区</option><option value="ct">完整 CT</option></select></label>
+<label>窗位<select id="window"><option value="400,40">软组织</option><option value="1600,-500">肺</option><option value="1800,350">骨</option><option value="2400,0">全范围</option></select></label>
+<label>叠加<input type="range" id="opacity" min="0" max="100" step="5" value="70" aria-label="剂量不透明度"></label>
+<label><input type="checkbox" id="outline" checked>轮廓</label>
+<label><input type="checkbox" id="spots" checked>晶格球</label>
+<label><input type="checkbox" id="iso">等剂量线</label>
+<div class="actions end"><button id="minus" aria-label="缩小">−</button><button id="reset" title="重置显示比例">100%</button><button id="plus" aria-label="放大">＋</button></div>
+</div>
+<div id="frames"></div>
+<section class="reading">
+<div><div id="position"></div><small id="pointNote">点击选点 · 滚轮切层 · 双击放大</small></div>
+<label class="stepping">切层<select id="stepGrid" aria-label="切层依据"><option value="ct">原始 CT</option><option value="0">A 剂量网格</option><option value="1">B 剂量网格</option></select></label>
+<div class="slider"><button id="back" aria-label="上一层">−</button><input type="range" id="slice" aria-label="联动切层"><button id="forward" aria-label="下一层">＋</button></div>
+<select id="focus" aria-label="定位晶格球"></select>
+</section>
+<div class="scaleRow">
+<div class="legend"><span>剂量</span><span>0</span><i class="doseBar"></i><span id="maxLabel"></span><select id="doseRange" aria-label="共用剂量显示上限占最大剂量的比例"><option value="1">100%</option><option value=".5">50%</option><option value=".25">25%</option><option value=".1">10%</option><option value=".05">5%</option><option value=".02">2%</option><option value=".01">1%</option></select></div>
+<div class="legend" id="diffLegend"><span id="negative"></span><i class="diffBar"></i><span id="positive"></span><select id="diffRange" aria-label="差图量程占最高剂量比例"><option value=".05">±5%</option><option value=".1">±10%</option><option value=".25" selected>±25%</option><option value=".5">±50%</option><option value="1">±100%</option></select></div>
+<small>单位 µGy / 百万入射光子　<span class="hatch"></span> 未计分　<span id="isoNote" hidden>等剂量线 20%、50%、80%</span></small>
+</div>
+<section class="stats">
+<div class="line">
+<h2>区域分析</h2>
+<select id="roi" aria-label="选择原始结构或新增分析区域"></select>
+<button id="add">＋ 自定义区域</button>
+<div class="actions end"><button id="csv">导出 CSV</button><button id="json">导出 JSON</button></div>
+</div>
+<div id="shape" hidden>
+<div class="line">
+<label>形状<select id="kind"><option value="sphere">球形</option><option value="shell">球壳</option><option value="box">长方体</option></select></label>
+<fieldset><legend>中心 LPS（mm）</legend><label>X<input id="x" type="number" step="any"></label><label>Y<input id="y" type="number" step="any"></label><label>Z<input id="z" type="number" step="any"></label></fieldset>
+<button id="fromPoint">取十字线坐标</button>
+<label id="innerBox" hidden>内半径 mm<input id="inner" type="number" value="5" min=".01" step="any"></label>
+<label id="outerBox">外半径 mm<input id="radius" type="number" value="10" min=".01" step="any"></label>
+<fieldset id="sizeBox" hidden><legend>边长（mm）</legend><label>X<input id="dx" type="number" value="20" min=".01" step="any"></label><label>Y<input id="dy" type="number" value="20" min=".01" step="any"></label><label>Z<input id="dz" type="number" value="20" min=".01" step="any"></label></fieldset>
+<button class="primary" id="apply">重算区域</button>
+</div>
+<p class="muted">按剂量体素中心取整格，球壳不含内球。粉色虚线标出当前截面。十字线移动后可重新取坐标。本页会暂存自定义区域，刷新网页前请导出。原始轮廓和剂量文件保持不变。</p>
+</div>
+<div id="resultNote" role="status"></div>
+<div class="split" id="data">
+<section class="chart"><div class="line"><h3>累积 DVH</h3><select id="dvhScale" aria-label="DVH 剂量横轴"><option value="linear">线性轴</option><option value="sqrt">放大低剂量 · 平方根轴</option></select><div id="legend"></div></div>
+<svg id="dvh" viewBox="0 0 530 245" role="img" aria-label="所选区域的累积剂量体积直方图"></svg>
+<p id="hover"></p></section>
+<section class="table"><h3>剂量与覆盖范围</h3><div class="scroll"><table id="measures"></table></div></section>
+</div>
+<details id="roiTable"><summary>各靶区和器官的剂量汇总</summary><div class="scroll"><table id="all"></table></div></details>
+<details><summary>计算条件与读数说明</summary><div id="methods"></div>
+<p>两端在相同 LPS 位置读取各自包含该点的原始剂量体素。不同网格的体素大小和实际中心可能不同。差图按 B 减 A 计算，只显示共同计分范围。剂量上限、差值范围和等剂量线的百分比均以两份结果中的最大剂量为基准。超出显示上限时只截断颜色，光标仍显示原始值。</p>
+<p>原始结构按相交体积计算 DVH，平均剂量按质量加权。D95 是至少 95% 已计分体积达到的剂量。自定义区域按整格计入，边缘截短体素按实际体积统计。标准误来自逐批区域积分。局部覆盖不计算整区差值，跨任务的差值仅供描述。</p></details>
+</section>
+</div>
+<footer>科研浏览　·　按百万入射光子归一化　·　未做治疗机绝对剂量标定</footer>
+</main>
+</body></html>

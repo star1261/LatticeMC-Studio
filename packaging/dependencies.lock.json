@@ -1,0 +1,26 @@
+{
+  "Geant4-11.4.3-CLHEP-source.zip": {
+    "bytes": 1471485,
+    "sha256": "f5d28213d55e32716e1089971a148c1c9478a3b75cc35d782a424017051bec7d"
+  },
+  "LatticeMC-Physics-Geant4-11.4.3.zip": {
+    "bytes": 1652184787,
+    "sha256": "90bf02967971af330ae454b4a81df8f415048e2394e09811ca26bb9a44c23dfa"
+  },
+  "MicrosoftEdgeWebview2Setup.exe": {
+    "bytes": 1997576,
+    "sha256": "63e5bf691a7ef836950a28ab98dca63a0572bdadabe15a69588e61cf7f1812a1"
+  },
+  "engine.tar.gz": {
+    "bytes": 141249465,
+    "sha256": "6adec759bc5aaed7ac84ae669bf1612fae19379b85a5dc87f7d17399cc8199ce"
+  },
+  "microsoft.web.webview2.1.0.4443.33.nupkg": {
+    "bytes": 9863386,
+    "sha256": "a570cb0767db31c525040c4f889aa32cedbd71ff92d5fc2e0e98b85f9530d44b"
+  },
+  "python-win64.zip": {
+    "bytes": 68306397,
+    "sha256": "ed6db467c18900f183786b83d08728db1a6976fcfa45948784f961e0f0cc9b93"
+  }
+}

@@ -1,0 +1,133 @@
+--- a/records.py
++++ b/records.py
+@@ -146,7 +146,7 @@
+ 
+ 
+ def provenance(*, compute_only=False):
+-    groups = ["src/*", "src/ct_input/*", "resources/*.csv", "*.py", "run.sh", "rect/rect_input.py",
++    groups = ["src/*", "src/ct_input/*", "resources/*.csv", "*.py", "engine_manifest.json", "lattice_precision_protocol.json", "rect/rect_input.py",
+               "rect/rect_input_native.py", "CMakeLists.txt",
+               "ui/**/*.html", "ui/**/*.js", "ui/**/*.css", "ui/**/*.py",
+               "physics/*.cc", "physics/*.hh", "rect/nav/*.hh", "rect/nav/*.py", "rect/nav/StudioCt.cmake", "rect/nav/v2-build.py.txt", "research/*.py", "research/*.html"]
+@@ -156,6 +156,8 @@
+              for pattern in groups
+              if not compute_only or not pattern.startswith(("ui/", "research/"))
+              for p in HOME.glob(pattern) if p.is_file()}
++    from compiled_inputs import HASHES
++    files.update(HASHES)
+     return dict(version=st.VERSION, python=sys.version.split()[0],
+                 data_order="xyz-z-fastest-little-endian", components=files)
+ 
+--- a/transport.py
++++ b/transport.py
+@@ -396,8 +396,7 @@
+              "请将 LATTICE_JOBS 设为 1 至 32。")
+ 
+     def use_density_nav(self):
+-        need(not self.density_nav and (not self.fresh or
+-             source_receipt.DENSITY_REQUIRED.issubset(self.ready.get("files", {}))),
++        need(not self.fresh and not self.density_nav,
+              "此 CT 几何或密度标定需要独立安装的 CT-v3 运行库。")
+         self.density_nav = True
+         self.nav = self.nav.with_name("ct-nav-v3")
+@@ -574,8 +573,15 @@
+         scripts = plan.get("scripts")
+         hashes = fp.get("libraries")
+         replacements = fp.get("substitutions")
+-        if self.fresh:
+-            source_receipt.inspect_plan(plan, fp, self.ready, need, indexed=indexed)
++        if getattr(self,"sealed_engine",False):
++            self.verify_plan(plan,fp)
++            # Build-only sources stay outside the release. Their complete
++            # audited receipt is bound to the engine archive instead.
++            replacements={}
++            script_root=SRC
++            scripts={}
++        elif self.fresh:
++            source_receipt.inspect_plan(plan, fp, self.ready, need)
+             replacements = {}
+             script_root = SRC
+         else:
+@@ -975,9 +981,6 @@
+         progress(end, f"{label}已写出所选范围的逐批能量。" if primary else f"{label}已写出完整的三维剂量数据。")
+ 
+     def execute(self, mode):
+-        if mode == "--build-media":
+-            self.use_density_nav()
+-            mode = "--build"
+         if mode == "--rt-water-check":
+             import rt_water_native
+             with self.lock():
+@@ -987,11 +990,6 @@
+             return
+         if mode == "--doctor":
+             self.doctor(include_nav=True)
+-            if self.fresh and source_receipt.DENSITY_REQUIRED.issubset(self.ready["files"]):
+-                self.use_density_nav()
+-                release = checked_json(self.libs["gpu"] / "fingerprint.json", "能损样条记录")
+-                self.check_navigation(release["libraries"])
+-                self.links(self.nav / "lib" / "libaccel.so", "gpu", exact=True)
+             progress(76, "计算环境检查通过。此次没有编译或运行模拟。")
+             return
+         if self.root:
+@@ -1336,7 +1334,7 @@
+             if cancellation_requested(root):
+                 raise Cancelled()
+         else:
+-            need(argv in (["--doctor"], ["--build"], ["--build-media"], ["--rt-water-check"]), "请选择环境检查、编译或模拟任务。")
++            need(argv in (["--doctor"], ["--build"], ["--rt-water-check"]), "请选择环境检查、编译或模拟任务。")
+         backend = Backend(root)
+         for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+             signal.signal(sig, backend.interrupt)
+--- a/source_receipt.py
++++ b/source_receipt.py
+@@ -13,8 +13,6 @@
+     "orange/rect.json", "ct-nav-v2/plan.json", "ct-nav-v2/lib/fingerprint.json",
+     "ct-nav-v2/verified.json",
+ }
+-DENSITY_REQUIRED = {"ct-nav-v3/plan.json", "ct-nav-v3/lib/fingerprint.json", "ct-nav-v3/verified.json"}
+-DENSITY_SCRIPTS = {"rect/nav/density_header.py", "rect/nav/density_geometry.py"}
+ SCRIPTS = {"support/portable.py", "support/portable_base.py",
+            "rect/nav/overlay.py", "rect/nav/StudioCtNav.i.hh",
+            "rect/rect_input_native.py", "rect/nav/check.py", "rect/nav/host_test.cc"}
+@@ -29,13 +27,6 @@
+     "src/orange/StudioCtNav.i.hh": "16845ceb8c7d8ea7c0566219ef36005861ccffae9da18ff8f3ae9d155f55173d",
+     "src/orange/OrangeParams.cc": "ce721bb98c75ea5a91aa171ad94b14a7d15dc073c058a68028e3068eedd51aad",
+     "src/celeritas/geo/detail/BoundaryAction.cc": "e7fb480f691bcaa8e0d11e33bb48eface8f9a496d11f32a621879e293ab4762b",
+-}
+-
+-
+-DENSITY_PATCHED = {**PATCHED,
+-    "src/celeritas/geo/detail/BoundaryAction.cc": "4cae12e3bcb4f76eb856800e6e03b0f9dd5ad4c16edc57a3f94d94188286c936",
+-    "src/orange/OrangeParams.cc": "7a75c01656c73d72a1a7b17d54dd1797fdc2ae77f6c9c947d1b75ce5e57c6aed",
+-    "src/orange/StudioCtNav.i.hh": "0882d296ba98133afecc7a4d899d7982a6d414f12b748820635b6169b093104a",
+ }
+ 
+ 
+@@ -56,9 +47,6 @@
+     msg = "源码安装清单不完整，或与本程序使用的 Celeritas 版本不匹配。"
+     need(receipt.get("format") == "studio-fresh-1" and receipt.get("source_hash") == SOURCE and
+          mapping(receipt.get("files"), REQUIRED) and mapping(receipt.get("scripts"), SCRIPTS), msg)
+-    files = receipt["files"]
+-    if any(name.startswith("ct-nav-v3/") for name in files) or DENSITY_SCRIPTS.intersection(receipt["scripts"]):
+-        need(DENSITY_REQUIRED <= files.keys() and DENSITY_SCRIPTS <= receipt["scripts"].keys(), msg)
+     for parent, data in ((src, receipt["scripts"]), (backend.fresh, receipt["files"])):
+         for rel, digest in data.items():
+             f = parent / rel
+@@ -66,14 +54,11 @@
+             backend.recorded(f, digest)
+ 
+ 
+-def inspect_plan(plan, fp, ready, need, *, indexed=False):
++def inspect_plan(plan, fp, ready, need):
+     msg = "重新构建的专用 CT 几何库与该份源码记录不匹配。"
+     need(fp.get("label") == "studio-ct-source" and "substitutions" not in fp and
+          plan.get("format") == "studio-ct-source-1" and plan.get("source_hash") == SOURCE and
+          type(plan.get("objects")) is int and type(plan.get("cuda_objects")) is int and
+          0 < plan["cuda_objects"] < plan["objects"] and
+-         plan.get("source_changes") == (DENSITY_PATCHED if indexed else PATCHED) and
+-         mapping(plan.get("scripts"), SCRIPTS | DENSITY_SCRIPTS if indexed else SCRIPTS), msg)
+-    if "arch" in ready:
+-        need(plan.get("arch") == ready["arch"], msg)
++         plan.get("source_changes") == PATCHED and mapping(plan.get("scripts"), SCRIPTS), msg)
+     need(all(ready["scripts"].get(k) == v for k,v in plan["scripts"].items()), msg)

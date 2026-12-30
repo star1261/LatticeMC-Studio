@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>CT 影像浏览 · LatticeMC</title>
+<style>/* STYLE */</style>
+</head>
+<body>
+<svg aria-hidden="true" class="icons" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <symbol id="stack" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+  <symbol id="target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><path d="M12 2v6m0 8v6M2 12h6m8 0h6"/></symbol>
+  <symbol id="move" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M9 5l3-3 3 3m4 4 3 3-3 3m-4 4-3 3-3-3M5 15l-3-3 3-3"/></symbol>
+  <symbol id="magnify" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7M6 10h8M10 6v8"/></symbol>
+  <symbol id="contrast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path fill="currentColor" d="M12 3a9 9 0 0 0 0 18Z"/></symbol>
+  <symbol id="reset" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></symbol>
+  <symbol id="full" viewBox="0 0 24 24"><path d="M3 9V3h6M15 3h6v6M3 15v6h6m6 0h6v-6"/></symbol>
+  <symbol id="single" viewBox="0 0 24 24"><path d="M14 4h6v6m0-6-6 6M4 14v6h6m-6 0 6-6"/></symbol>
+  <symbol id="grid" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M14 4v16m0-8h8"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10" stroke-width="3"/></symbol>
+  <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.4 9a2.6 2.6 0 1 1 4.4 2c-.8.7-1.8 1.2-1.8 2.5m0 3h.01"/></symbol>
+ </defs>
+</svg>
+<header>
+  <div class="brand"><svg><use href="#stack"/></svg>LatticeMC</div>
+  <h1>CT 影像浏览</h1>
+  <span id="source"></span><span id="shape"></span><span id="spacing"></span>
+  <div class="grow"></div>
+  <span id="local"><i></i>本机只读</span>
+  <button id="helpBtn" title="操作说明（?）" aria-label="操作说明"><svg><use href="#help"/></svg></button>
+  <button id="fullBtn" title="全屏（F）" aria-label="全屏"><svg><use href="#full"/></svg></button>
+</header>
+<main>
+  <aside>
+    <section id="windowing">
+      <h2>窗宽窗位 <button id="defaultWin" class="link">默认</button></h2>
+      <div id="presets">
+        <button data-ww="400" data-wl="40">软组织</button><button data-ww="1500" data-wl="350">骨窗</button>
+        <button data-ww="1500" data-wl="-600">肺窗</button><button data-ww="80" data-wl="40">脑窗</button>
+      </div>
+      <div class="inputs">
+        <label>窗宽 W<input id="ww" type="number" min="1" max="100000" step="1" value="400"></label>
+        <label>窗位 L<input id="wl" type="number" min="-50000" max="50000" step="1" value="40"></label>
+      </div>
+    </section>
+    <section id="structures">
+      <h2><span id="roiLabel">结构轮廓</span><button id="toggleAll" class="link">全部显示</button></h2>
+      <div id="roiMode" role="group" aria-label="冠状位和矢状位的轮廓显示方式">
+        <span>重建轮廓</span>
+        <button id="smooth" aria-pressed="true" title="以平滑曲线连接各层交点，仅影响显示（S）">平滑</button>
+        <button id="voxel" aria-pressed="false" title="对照原始体素掩膜边缘（S）">体素</button>
+      </div>
+      <div id="roiList"></div>
+      <p id="roiTip">点击名称定位到该结构</p>
+    </section>
+    <section id="tips">
+      <h2>浏览操作</h2>
+      <dl><dt>滚轮</dt><dd>逐层浏览</dd><dt>左键</dt><dd>联动定位</dd>
+        <dt>右键拖动</dt><dd>调窗</dd><dt>Ctrl + 滚轮</dt><dd>缩放</dd><dt>双击</dt><dd>放大单视图</dd>
+      </dl>
+    </section>
+  </aside>
+  <div class="workspace">
+    <nav aria-label="影像工具">
+      <div id="tools">
+        <button data-tool="locate" title="左键定位十字线（1）"><svg><use href="#target"/></svg>定位</button>
+        <button data-tool="pan" title="拖动平移（2）"><svg><use href="#move"/></svg>平移</button>
+        <button data-tool="zoom" title="上下拖动缩放（3）"><svg><use href="#magnify"/></svg>缩放</button>
+        <button data-tool="window" title="水平调窗宽，垂直调窗位（4）"><svg><use href="#contrast"/></svg>调窗</button>
+      </div>
+      <div class="divider"></div>
+      <label class="toggle"><input id="cross" type="checkbox" checked>十字线</label>
+      <div class="grow"></div>
+      <button id="resetBtn" title="恢复显示和初始定位（R）"><svg><use href="#reset"/></svg>复位</button>
+      <button id="layoutBtn" title="切换单视图和三视图（空格）"><svg><use href="#single"/></svg><span>单视图</span></button>
+    </nav>
+    <div id="views"></div>
+  </div>
+</main>
+<footer>
+  <span id="frame"></span><b id="coords"></b><span class="divider"></span>
+  <span>定位点</span><b id="value"></b><span id="unit"></span>
+  <div class="grow"></div><span id="hint">滚轮切层 · 双击放大</span>
+  <span class="divider"></span><span>仅供科研浏览</span>
+</footer>
+<template id="panel">
+  <article>
+    <div class="plane">
+      <canvas tabindex="0"></canvas>
+      <div class="badge"><i></i><strong></strong><span class="counter"></span></div>
+      <button class="maximize"><svg><use href="#single"/></svg></button>
+      <span class="orientation top"></span><span class="orientation bottom"></span>
+      <span class="orientation left"></span><span class="orientation right"></span>
+      <span class="position"></span><span class="zoom"></span>
+    </div>
+    <div class="scrub">
+      <button aria-label="上一层" data-step="-1">−</button><input type="range" min="1" step="1"><button aria-label="下一层" data-step="1">+</button>
+    </div>
+  </article>
+</template>
+<div id="loading" role="status"><svg><use href="#stack"/></svg><strong>正在载入本机影像</strong><progress max="1" value="0"></progress><span>影像和轮廓将保存在本页内存中</span></div>
+<dialog id="help">
+  <h2>操作说明<button class="link" id="closeHelp">关闭</button></h2>
+  <dl>
+    <dt>滚轮 / ↑ ↓</dt><dd>在当前视图中逐层移动，Home / End 跳到首末层</dd>
+    <dt>左键 / 拖动</dt><dd>使用选中的工具，默认同步三视图定位点</dd>
+    <dt>右键拖动</dt><dd>左右改窗宽，上下改窗位</dd>
+    <dt>按住中键拖动</dt><dd>平移，也可以按住 Shift 拖动</dd>
+    <dt>Ctrl + 滚轮</dt><dd>以鼠标所在位置为中心缩放</dd>
+    <dt>双击 / 空格</dt><dd>切换单视图和三视图，Esc 返回三视图</dd>
+    <dt>1 / 2 / 3 / 4</dt><dd>切换定位、平移、缩放、调窗</dd>
+    <dt>S</dt><dd>对照冠状位、矢状位的平滑曲线与体素边界</dd>
+    <dt>C / R / F</dt><dd>十字线、复位、全屏</dd>
+  </dl>
+  <p id="geometryNote"></p><p id="maskNote"></p>
+  <p>此文件包含影像数据，请只保存在本机私有目录。仅用于研究浏览。</p>
+</dialog>
+<!-- VOLUME -->
+<script>/* SCRIPT */</script>
+</body>
+</html>

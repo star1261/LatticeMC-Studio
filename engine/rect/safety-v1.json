@@ -1,0 +1,108 @@
+{
+  "material_order": [
+    "AirInsert",
+    "Water",
+    "LungInsert",
+    "SoftInsert",
+    "BoneInsert"
+  ],
+  "samples": [
+    {
+      "angle_count": 24,
+      "angle_midpoints": 1726,
+      "different_medium_faces": 6511,
+      "interior_points": 50844,
+      "interior_points_per_material": [
+        10529,
+        9909,
+        10214,
+        9969,
+        10223
+      ],
+      "interior_safety_queries": 152532,
+      "max_abs_voxel_error_mm": 8.881784197001252e-14,
+      "n": 50,
+      "same_medium_faces": 839,
+      "shell_examples": [
+        {
+          "euclidean_mm": 70.0,
+          "g4box_formula_mm": 70.0,
+          "orange_mm": 0.0,
+          "xyz_mm": [
+            150.0,
+            220.0,
+            0.0
+          ]
+        },
+        {
+          "euclidean_mm": 50.0,
+          "g4box_formula_mm": 40.0,
+          "orange_mm": 30.0,
+          "xyz_mm": [
+            180.0,
+            190.0,
+            0.0
+          ]
+        }
+      ],
+      "shell_max_shortfall_mm": 75.0,
+      "shell_points": 28710,
+      "shell_underestimates": 11794,
+      "shell_zero": 1,
+      "supports_safety": false
+    },
+    {
+      "angle_count": 24,
+      "angle_midpoints": 3452,
+      "different_medium_faces": 25917,
+      "interior_points": 201670,
+      "interior_points_per_material": [
+        40497,
+        40724,
+        40120,
+        40338,
+        39991
+      ],
+      "interior_safety_queries": 605010,
+      "max_abs_voxel_error_mm": 1.4210854715202004e-13,
+      "n": 100,
+      "same_medium_faces": 3783,
+      "shell_examples": [
+        {
+          "euclidean_mm": 70.0,
+          "g4box_formula_mm": 70.0,
+          "orange_mm": 0.0,
+          "xyz_mm": [
+            150.0,
+            220.0,
+            0.0
+          ]
+        },
+        {
+          "euclidean_mm": 50.0,
+          "g4box_formula_mm": 40.0,
+          "orange_mm": 30.0,
+          "xyz_mm": [
+            180.0,
+            190.0,
+            0.0
+          ]
+        }
+      ],
+      "shell_max_shortfall_mm": 75.0,
+      "shell_points": 28710,
+      "shell_underestimates": 11794,
+      "shell_zero": 1,
+      "supports_safety": false
+    }
+  ],
+  "scope": "Celeritas 0.7.1 host ORANGE geometry only, synthetic labels",
+  "sha256": {
+    "check_safety.py": "204d878fc6052fe276f5682c234e0b047d42bb26072bf5727bba1192b40de124",
+    "liborange.so": "0ba4c21a44c5627db6ed7845358d0b049090b9bc59c6e31e75af771ef933ba34",
+    "safety_probe.cc": "cc6f13c76d680053a37f67919c583573a986586a9bd55a8b06b907f2857122c3",
+    "synthetic-100.json": "4102efc39e2fe42d1f13ab18568592adf8611be6a19c75940bc24158b8a39624",
+    "synthetic-50.json": "c30c0683d6040df6ed3b739d16949605b6ed270348b75ab1511b21e098d705cb"
+  },
+  "tolerance_mm": 1e-09
+}

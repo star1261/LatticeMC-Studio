@@ -1,0 +1,265 @@
+{
+  "kind": "synthetic_device_navigation_g4_reference",
+  "raw_report_sha256": "31f9fe03d677c99703bf77e081fe1ac32999f2b77ae05ae78e0b03ac07bee294",
+  "binary_sha256": "4a9191293e1c09f76c0aa2e30fe8d0994995fabf3c19b08e5b389c07e8f2c654",
+  "inputs": {
+    "libraries": {
+      "libaccel.so": "44439981337061352a26661277675a5c04339043a129884d1000a84c3f7de2de",
+      "libceleritas.so": "3e190c2d01b8d4ba1a6658970c2c91f496acfc3eef03d37f6c0a746f15d22c48",
+      "libcorecel.so": "f8e833583a510b90d727c3bde865324e06e9bc8db16030c7433ff4da5848fab0",
+      "libgeocel.so": "3727a4d233cbed251aab3ad72f8386d82c16b9ef0968074bec20da610cc4250d",
+      "liborange.so": "1b613919d316ffcb2e18a04859e49f05450defb32f6dafeaf240a5a81f7b8cda"
+    },
+    "manifest": "0e7bdb0cecb56d18aa3d475a3cddebeb4e6dd1cffe1b135a57ec8cd484786ce6",
+    "overlay": {
+      "orange/OrangeTrackView.hh": "7f07cd125d09da2f8072694e049ab6d6e18b25bb81680d52cea38bd9591685e2",
+      "orange/StudioCtNav.i.hh": "160736573b93e5461103659e47bd0e56b11267d4a39984e4b77b5a9e2f0ad3fc"
+    },
+    "sources": {
+      "rect/lab/box_safety.hh": "75b95b66d85d2ed8306940f0ba50a89f35bf1a7c08a5a208eae8ff23c9c0c36f",
+      "rect/lab/compare.cc": "b35db2a7bf3db349401fb02600d39e81e2b37856462f396e57a77a7ea16ce13f",
+      "rect/nav/Guard.hh": "625f6a732c40df77091338c17fc56baad9f4dbfd783f5daf5ab6751c0c7fdc08",
+      "rect/nav/check.py": "95d2cbabe2a6cd9c287c2d0663a287592c1263c62df368e2c7f88315aca210d4",
+      "rect/nav/device/check.py": "ab89337cf67a5c34fc7f4ecdeda5d4793abd49e2df72812f3a6e7d53c7d3308b",
+      "rect/nav/device/main.cc": "e99b77410d6ef92134ebf9d4ad3effa680ad762c7acab9fdff56a697e644743c",
+      "rect/nav/device/probe.cu": "ec852ba6d7eb75203cb11587804fbd15ed1f996a034a567da9d9377114598566",
+      "rect/nav/device/probe.hh": "83893d89bfdb5d6374c7fba50697a6c22438b435ba61e9a6dbcbba8a4f58506d",
+      "rect/nav/overlay.py": "1f4225838721acf45f7ed466d976bed445f3ddf0456927e83bfe164353882f86",
+      "rect/nav/reference.cc": "3d30b62210421f9bcd4654e0cfdeb6560d85281d4eb1cf6872dd5e9f0ebde175",
+      "rect/rect_input.py": "1024b8aa00a3e24e3d3c6de438d21448ac1bba5260d94458d6b48f7f65ec8736",
+      "src/CtReference.hh": "41fc4f7bef189a3e2de0c1be2d49b8dd776d39fb343ed5d0d93770d27f51ee12",
+      "src/StudioMedia.hh": "e3ec3b347c0cb7d121465c33539e3b9a22b2a14f393d0d8e862289abac663be0",
+      "src/WaterPhantom.hh": "c2e05a0a93d24dbb7e69d03c96553fe232dbbb78768e4c4ef724a50358763148"
+    }
+  },
+  "grids": {
+    "50": {
+      "center": {
+        "capped_midpoint_checks": 676,
+        "cells": 650,
+        "initial_safety_checks": 0,
+        "max_error_mm": {
+          "capped_safety": 0,
+          "endpoint": 0,
+          "initial_safety": 0,
+          "length": 2.4868995751603507e-14,
+          "midpoint_safety": 1.0658141036401503e-14
+        },
+        "midpoint_exact_zeros": 450,
+        "midpoint_safety_checks": 676,
+        "passed": 26,
+        "same_material_crossings": 145,
+        "segments": 676,
+        "voxel_visits_by_material": [
+          127,
+          128,
+          137,
+          115,
+          143
+        ]
+      },
+      "device": "NVIDIA GeForce RTX 5060 Ti",
+      "external_air": [
+        {
+          "cuda_mm": 70,
+          "g4_mm": 70
+        },
+        {
+          "cuda_mm": 40,
+          "g4_mm": 40
+        },
+        {
+          "cuda_mm": 75,
+          "g4_mm": 75
+        },
+        {
+          "cuda_mm": 10,
+          "g4_mm": 10
+        },
+        {
+          "cuda_mm": 75,
+          "g4_mm": 75
+        },
+        {
+          "cuda_mm": 0.10000000000001563,
+          "g4_mm": 0.10000000000002274
+        },
+        {
+          "cuda_mm": 0.00009999999999621423,
+          "g4_mm": 0.00010000000000331966
+        }
+      ],
+      "n": 50,
+      "ordinary": {
+        "capped_midpoint_checks": 10294,
+        "cells": 10046,
+        "initial_safety_checks": 136,
+        "max_error_mm": {
+          "capped_safety": 4.263256414560601e-14,
+          "endpoint": 1.6697754290362354e-13,
+          "initial_safety": 2.1316282072803006e-14,
+          "length": 1.7008616737257398e-13,
+          "midpoint_safety": 5.861977570020827e-14
+        },
+        "midpoint_exact_zeros": 0,
+        "midpoint_safety_checks": 10294,
+        "passed": 136,
+        "same_material_crossings": 1152,
+        "segments": 10294,
+        "voxel_visits_by_material": [
+          2054,
+          1970,
+          2066,
+          1950,
+          2006
+        ]
+      },
+      "simultaneous": {
+        "capped_midpoint_checks": 1664,
+        "cells": 1600,
+        "initial_safety_checks": 32,
+        "max_error_mm": {
+          "capped_safety": 4.440892098500626e-16,
+          "endpoint": 0,
+          "initial_safety": 0,
+          "length": 2.4868995751603507e-14,
+          "midpoint_safety": 1.0658141036401503e-14
+        },
+        "midpoint_exact_zeros": 0,
+        "midpoint_safety_checks": 1664,
+        "passed": 32,
+        "same_material_crossings": 350,
+        "segments": 1664,
+        "voxel_visits_by_material": [
+          330,
+          290,
+          336,
+          300,
+          344
+        ]
+      },
+      "synthetic_u8_sha256": "9bd9decc47248fa6a6f67f42eb1c28bd8f4c422eb45c6e81382f6a4ff8cdcf34",
+      "tagged_sha256": "1b57d46a26532cdb74d5476f9a53a7f967239237eb3f48a0a8b761a892c76909",
+      "tolerance_mm": 1e-7,
+      "turns": {
+        "max_length_error_mm": 2.7755575615628914e-16,
+        "passed": 208,
+        "secondary_initializations": 416
+      }
+    },
+    "100": {
+      "center": {
+        "capped_midpoint_checks": 1326,
+        "cells": 1300,
+        "initial_safety_checks": 0,
+        "max_error_mm": {
+          "capped_safety": 0,
+          "endpoint": 0,
+          "initial_safety": 0,
+          "length": 1.865174681370263e-14,
+          "midpoint_safety": 1.4210854715202004e-14
+        },
+        "midpoint_exact_zeros": 900,
+        "midpoint_safety_checks": 1326,
+        "passed": 26,
+        "same_material_crossings": 278,
+        "segments": 1326,
+        "voxel_visits_by_material": [
+          274,
+          251,
+          270,
+          236,
+          269
+        ]
+      },
+      "device": "NVIDIA GeForce RTX 5060 Ti",
+      "external_air": [
+        {
+          "cuda_mm": 70,
+          "g4_mm": 70
+        },
+        {
+          "cuda_mm": 40,
+          "g4_mm": 40
+        },
+        {
+          "cuda_mm": 75,
+          "g4_mm": 75
+        },
+        {
+          "cuda_mm": 10,
+          "g4_mm": 10
+        },
+        {
+          "cuda_mm": 75,
+          "g4_mm": 75
+        },
+        {
+          "cuda_mm": 0.10000000000001563,
+          "g4_mm": 0.10000000000002274
+        },
+        {
+          "cuda_mm": 0.00009999999999621423,
+          "g4_mm": 0.00010000000000331966
+        }
+      ],
+      "n": 100,
+      "ordinary": {
+        "capped_midpoint_checks": 20420,
+        "cells": 20172,
+        "initial_safety_checks": 136,
+        "max_error_mm": {
+          "capped_safety": 5.5067062021407764e-14,
+          "endpoint": 2.2737367544323206e-13,
+          "initial_safety": 2.1316282072803006e-14,
+          "length": 2.402522625288839e-13,
+          "midpoint_safety": 1.0125233984581428e-13
+        },
+        "midpoint_exact_zeros": 0,
+        "midpoint_safety_checks": 20420,
+        "passed": 136,
+        "same_material_crossings": 4534,
+        "segments": 20420,
+        "voxel_visits_by_material": [
+          4004,
+          4162,
+          3856,
+          4092,
+          4058
+        ]
+      },
+      "simultaneous": {
+        "capped_midpoint_checks": 3264,
+        "cells": 3200,
+        "initial_safety_checks": 32,
+        "max_error_mm": {
+          "capped_safety": 4.440892098500626e-16,
+          "endpoint": 0,
+          "initial_safety": 0,
+          "length": 1.865174681370263e-14,
+          "midpoint_safety": 1.4210854715202004e-14
+        },
+        "midpoint_exact_zeros": 0,
+        "midpoint_safety_checks": 3264,
+        "passed": 32,
+        "same_material_crossings": 596,
+        "segments": 3264,
+        "voxel_visits_by_material": [
+          592,
+          664,
+          594,
+          682,
+          668
+        ]
+      },
+      "synthetic_u8_sha256": "ae056ac8859547fceef3613234752670eea8a7c0e9f232b494c8c5924a3ee29c",
+      "tagged_sha256": "9e9a42462b62fc82dde213676efca224fbca5f0bbfbc4efeb2cab445824c35bc",
+      "tolerance_mm": 1e-7,
+      "turns": {
+        "max_length_error_mm": 1.3877787807814457e-16,
+        "passed": 208,
+        "secondary_initializations": 416
+      }
+    }
+  }
+}

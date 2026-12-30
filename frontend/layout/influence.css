@@ -1,0 +1,617 @@
+/* Shared CT board and inline plan editor. The same canvas nodes move between
+   #ctBoard and #planDialog. This file follows tps.css in the page cascade. */
+#workspace #ctBoard .lp-views, #workspace #planDialog, #lpCompare, #influenceDialog {
+  color-scheme: light;
+  --ink: var(--desk-ink, #1e3042);
+  --body: var(--ink);
+  --muted: var(--desk-muted, #506579);
+  --line: var(--desk-line, #b7c3cf);
+  --edge: #a4b3c1;
+  --focus: var(--desk-blue, #1267a6);
+  --accent: var(--focus);
+  --teal: var(--focus);
+  --danger: #a72b21;
+  --lp-fill: var(--desk-paper, #edf1f5);
+  --lp-panel: var(--desk-panel, #f7f9fb);
+  --lp-selected: var(--desk-selected, #d7eaf9);
+  --lp-head: #e1e8ef;
+  --lp-deep: #0a5188;
+  --lp-control: 28px;
+  --lp-text: 13px;
+  --lp-pad: 10px;
+  --lp-gap: 8px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+#workspace :is(#ctBoard .lp-views,#planDialog) .ico,
+:is(#influenceDialog,#lpCompare) .ico {
+  width: 16px; height: 16px; pointer-events: none;
+}
+#workspace :is(#ctBoard .lp-views,#planDialog) button,
+:is(#influenceDialog,#lpCompare) :is(button,a.if-link) {
+  gap: 5px; min-height: var(--lp-control); padding: 3px 9px;
+  border: 1px solid var(--edge); border-radius: 2px;
+  font-size: var(--lp-text); line-height: 1.3; text-decoration: none;
+  color: var(--ink); background: #f9fbfd; box-shadow: none;
+}
+#workspace :is(#ctBoard .lp-views,#planDialog) button:not(:disabled):hover,
+:is(#influenceDialog,#lpCompare) :is(button,a.if-link):not(:disabled):hover {
+  background: var(--lp-selected); border-color: #6593b8; color: #123e65;
+}
+#workspace #planDialog button:is(.primary,[aria-pressed=true]),
+#workspace #planDialog :is(#lpQuickArcs,#lpTabs,#lpTools) button[aria-pressed=true],
+:is(#influenceDialog,#lpCompare) :is(button,a):is(.primary,.if-primary,[aria-pressed=true]) {
+  color: white; background: var(--accent); border-color: var(--lp-deep); font-weight: 600;
+}
+#workspace #planDialog button:is(.primary,[aria-pressed=true]):not(:disabled):hover,
+:is(#influenceDialog,#lpCompare) :is(button,a):is(.primary,.if-primary,[aria-pressed=true]):not(:disabled):hover {
+  color: white; background: var(--lp-deep); border-color: #06416b;
+}
+#workspace :is(#ctBoard .lp-views,#planDialog) :is(input[type=range],input[type=checkbox]),
+:is(#lpCompare,#influenceDialog) :is(input[type=radio],input[type=checkbox]) {
+  accent-color: var(--accent); cursor: pointer;
+}
+#workspace :is(#ctBoard .lp-views,#planDialog) input[type=checkbox],
+:is(#lpCompare,#influenceDialog) :is(input[type=radio],input[type=checkbox]) {
+  width: 15px; height: 15px; margin: 0; flex: none;
+}
+#workspace :is(#ctBoard .lp-views,#planDialog) :is(button,summary,input,select,textarea):focus-visible,
+:is(#lpCompare,#influenceDialog) :is(button,a,summary,input,select,.lp-screen-scroll):focus-visible {
+  outline: 2px solid var(--lp-deep); outline-offset: 1px; box-shadow: none;
+}
+#workspace :is(#ctBoard .lp-views,#planDialog) :is(select,input:not([type=checkbox],[type=range],[type=file]),textarea),
+:is(#lpCompare,#influenceDialog) :is(select,input[type=number]) {
+  min-width: 0; max-width: 100%; min-height: var(--lp-control); height: var(--lp-control);
+  padding: 2px 6px; border: 1px solid var(--edge); border-radius: 2px;
+  background: #fff; color: var(--ink); font: inherit; font-size: var(--lp-text);
+  font-weight: 400; line-height: 1.3; font-variant-numeric: tabular-nums;
+}
+#workspace #planDialog :is(select,textarea,input:not([type=range],[type=checkbox],[type=file])):enabled:hover,
+:is(#lpCompare,#influenceDialog) :is(select,input[type=number]):enabled:hover {border-color: var(--accent)}
+
+#workspace :is(#ctBoard .lp-views,#planDialog) :is(button,input,select):disabled,
+:is(#lpCompare,#influenceDialog) :is(button,input,select):disabled {
+  color: #66798a; border-color: #c4ced8; background-color: #e7ebf0;
+  cursor: default; opacity: 1;
+}
+
+/* Compact tool groups. Wrapping follows the centre pane, including expanded CT. */
+#workspace :is(#ctBoard,#planDialog) .lp-views {
+  container: lp-board / inline-size;
+  min-width: 0; min-height: 0; padding: 0; color: var(--ink); background: #000;
+}
+#workspace :is(#ctBoard,#planDialog) .lp-tools {
+  --tool-font: var(--lp-text); --tool-padding: 8px; --tool-icon: 16px;
+  gap: 5px 7px; padding: 4px 7px; flex: none; color: var(--ink);
+  background: var(--lp-fill); border-bottom: 1px solid #65798b;
+}
+#workspace #planDialog .lp-switch, #workspace :is(#planDialog,#ctBoard) .lp-framing {
+  gap: 0; padding: 0; background: transparent; border-radius: 0;
+}
+#workspace :is(#planDialog,#ctBoard) .lp-framing {
+  display: flex; align-items: center;
+}
+#workspace :is(#ctBoard,#planDialog) .lp-tools button {
+  min-width: 0; gap: 4px; height: var(--lp-control); padding: 2px var(--tool-padding);
+  font-size: var(--tool-font); flex: none;
+}
+#workspace :is(#ctBoard,#planDialog) .lp-tools .ico {
+  width: var(--tool-icon); height: var(--tool-icon);
+}
+#workspace #planDialog .lp-switch button:not(:first-child),
+#workspace :is(#planDialog,#ctBoard) .lp-framing button:not(:first-child) {
+  margin-left: -1px; border-top-left-radius: 0; border-bottom-left-radius: 0;
+}
+#workspace #planDialog .lp-switch button:not(:last-child),
+#workspace :is(#planDialog,#ctBoard) .lp-framing button:not(:last-child) {
+  border-top-right-radius: 0; border-bottom-right-radius: 0;
+}
+#workspace :is(#planDialog,#ctBoard) :is(.lp-switch,.lp-framing) button:is(:hover,[aria-pressed=true]) {
+  position: relative; z-index: 1;
+}
+#workspace :is(#planDialog,#ctBoard) :is(.lp-switch,.lp-framing) button:focus-visible {
+  position: relative; z-index: 2;
+}
+#workspace :is(#ctBoard,#planDialog) .lp-tools .lp-window {
+  margin-left: auto; min-width: 0; gap: 5px 7px; color: var(--muted);
+}
+#workspace :is(#ctBoard,#planDialog) .lp-window label {
+  font-size: var(--tool-font); gap: 4px; color: var(--ink);
+}
+#workspace :is(#ctBoard,#planDialog) .lp-window :is(input,select) {
+  font-size: var(--tool-font); padding-inline: 5px;
+}
+#workspace :is(#ctBoard,#planDialog) .lp-tools #lpPreset {width: 86px}
+#workspace :is(#ctBoard,#planDialog) .lp-tools .lp-window input {
+  width: 64px; text-align: right; font-family: Consolas, monospace;
+}
+
+/* The heading row is outside the canvas. No label covers a slice marker,
+   a scale or an edge of the CT. Keep the existing single-pane selector. */
+#workspace #lpGrid {
+  gap: 2px; background: #667889; min-width: 0; isolation: isolate;
+}
+#workspace .lp-grid .lp-tile {
+  --axis: #4ce1c4;
+  display: grid; min-width: 0; min-height: 0;
+  grid-template-columns: max-content minmax(0,1fr);
+  grid-template-rows: auto minmax(0,1fr);
+  border: 0; border-radius: 0; background: #000;
+}
+#workspace .lp-tile:nth-child(2) {--axis: #f8ba60}
+#workspace .lp-tile:nth-child(3) {--axis: #9cb6ff}
+#workspace .lp-tile:nth-child(4) {--axis: #e6a6f6}
+#workspace #lpGrid .lp-tile canvas {
+  grid-column: 1/-1; grid-row: 2; min-width: 0; min-height: 0; background: #000;
+}
+#workspace #lpGrid .lp-tile :is(.lp-tile-name,.lp-caption) {
+  grid-row: 1; display: flex; align-items: center; min-width: 0; max-width: none;
+  min-height: 23px; position: static; padding: 3px 8px; border-radius: 0;
+  background: #223446; font-size: 12px; line-height: 1.35; color: #f3f8fd;
+}
+#workspace #lpGrid .lp-tile .lp-tile-name {
+  grid-column: 1; gap: 6px; padding-right: 2px; font-weight: 600; letter-spacing: 0;
+}
+#workspace #lpGrid .lp-tile-name::before {
+  width: 3px; height: 13px; border-radius: 0; background: var(--axis); flex: none;
+}
+#workspace #lpGrid .lp-tile .lp-caption {
+  grid-column: 2; justify-content: flex-end; text-align: right;
+  font-family: Consolas, "Microsoft YaHei UI", monospace;
+  color: #d6e6f3; overflow-wrap: anywhere; white-space: normal;
+}
+#workspace #lpGrid .lp-tile:hover :is(.lp-tile-name,.lp-caption) {background: #2e455b}
+#workspace #lpGrid .lp-tile:focus-within :is(.lp-tile-name,.lp-caption) {
+  background: #115888; color: white;
+}
+#workspace #lpGrid canvas:focus-visible {outline: 2px solid #76c5ff; outline-offset: -2px}
+#workspace #lpPosition {
+  flex: none; min-height: 25px; margin: 0; padding: 3px 9px; max-height: 5.5em;
+  overflow: auto; color: #e2edf6; background: #1c2d3e; border-top: 1px solid #50657a;
+  font: 12px/1.5 Consolas,"Microsoft YaHei UI",monospace; white-space: pre-wrap;
+}
+#workspace :is(#ctBoard,#planDialog) .lp-footer {
+  flex: none; gap: 2px 15px; min-height: 31px; margin: 0; padding: 3px 9px;
+  background: var(--lp-fill); color: var(--ink);
+}
+#workspace :is(#ctBoard,#planDialog) .lp-footer label {
+  gap: 5px; font-size: var(--lp-text); min-height: 22px; cursor: pointer; white-space: nowrap;
+}
+#workspace :is(#ctBoard,#planDialog) .lp-footer input[type=range] {
+  width: clamp(85px, 16cqi, 180px); height: 18px; margin: 0; cursor: ew-resize;
+}
+@container lp-board (max-width: 840px) {
+  #workspace :is(#ctBoard,#planDialog) .lp-tools {
+    --tool-font: 12px; --tool-padding: 5px; --tool-icon: 15px;
+    gap: 5px; padding-inline: 5px;
+  }
+  #workspace :is(#ctBoard,#planDialog) .lp-tools .lp-window {gap: 5px}
+  #workspace :is(#ctBoard,#planDialog) .lp-tools #lpPreset {width: 74px}
+  #workspace :is(#ctBoard,#planDialog) .lp-tools .lp-window input {width: 57px}
+  #workspace :is(#ctBoard,#planDialog) .lp-footer {gap: 2px 11px}
+  #workspace :is(#ctBoard,#planDialog) .lp-footer label {font-size: 12px}
+}
+@container lp-board (max-width: 705px) {
+  #workspace #planDialog .lp-tools {--tool-padding: 4px}
+  #workspace #planDialog .lp-tools :is(.lp-framing,.lp-window) .ico {display: none}
+  #workspace :is(#ctBoard,#planDialog) .lp-footer {gap: 2px 7px; padding-inline: 5px}
+  #workspace :is(#ctBoard,#planDialog) .lp-footer input[type=range] {width: 72px}
+}
+@container lp-board (max-width: 638px) {
+  #workspace #planDialog .lp-tools .lp-window {margin-left: 0; flex-basis: 100%}
+  #workspace #planDialog .lp-tools .lp-framing {margin-left: auto}
+  #workspace #lpGrid .lp-tile :is(.lp-tile-name,.lp-caption) {font-size: 11px; padding-inline: 5px}
+  #workspace #lpPosition {font-size: 11px; padding-inline: 6px}
+}
+@container lp-board (max-width: 510px) {
+  #workspace :is(#ctBoard,#planDialog) .lp-tools .lp-window {margin-left: 0; flex-basis: 100%}
+  #workspace :is(#ctBoard,#planDialog) .lp-tools .lp-window .ico {display: none}
+  #workspace :is(#ctBoard,#planDialog) .lp-footer label:last-child {margin-left: 0}
+  #workspace #lpGrid:not(.single) .lp-tile {grid-template-rows: auto auto minmax(0,1fr)}
+  #workspace #lpGrid:not(.single) .lp-tile :is(.lp-tile-name,.lp-caption) {
+    grid-column: 1/-1; min-height: 18px; padding-block: 1px;
+  }
+  #workspace #lpGrid:not(.single) .lp-tile .lp-caption {grid-row: 2; justify-content: flex-start; text-align: left}
+  #workspace #lpGrid:not(.single) .lp-tile canvas {grid-row: 3}
+}
+@container lp-board (min-width: 452px) and (max-width: 510px) {
+  /* At desktop minimum width the labels and full numeric inputs fit on
+     one line without the decorative icons. Leave the plan tools intact. */
+  #workspace #ctBoard .lp-tools .lp-window {flex-basis: auto; margin-left: auto}
+  #workspace #ctBoard .lp-tools .lp-framing .ico {display: none}
+}
+@container lp-board (max-width: 390px) {
+  #workspace #planDialog .lp-tools .lp-framing {margin-left: 0}
+  #workspace #planDialog .lp-tools .lp-framing .ico {display: block}
+}
+
+/* Plan properties use a fixed version area, a scrolling property sheet,
+   and a separate validation bar so pending changes are always visible. */
+#workspace #planDialog[open] {
+  min-width: 0; border: 1px solid var(--line); border-radius: 2px;
+  background: var(--lp-panel); color: var(--ink);
+}
+#workspace #planDialog .dialog-head {
+  justify-content: flex-start; flex: none; gap: 12px; height: auto; min-height: 33px;
+  padding: 2px 5px 2px var(--lp-pad); background: var(--lp-head); border-color: var(--line);
+}
+#workspace #lpTitle, #lpCompare h2, #influenceDialog h2 {
+  display: flex; align-items: center; gap: 6px; color: var(--ink);
+  font-size: 14px; font-weight: 650; white-space: nowrap;
+}
+#workspace #lpTitle .ico, #lpCompare h2 .ico, #influenceDialog h2 .ico {color: var(--lp-deep)}
+#workspace #lpStamp {color: var(--muted); font-size: var(--lp-text)}
+#workspace #planDialog #lpClose, #lpCompare #lpCompareClose, #influenceDialog #ifClose {
+  flex: none; margin-left: auto; width: 28px; min-height: 27px; height: 27px;
+  padding: 3px; border-color: transparent; background: transparent; color: var(--ink);
+}
+#workspace #planDialog #lpClose:enabled:hover, #lpCompare #lpCompareClose:hover,
+#influenceDialog #ifClose:enabled:hover {background: #b73530; color: white}
+#workspace #planDialog .lp-side {
+  min-width: 0; padding: var(--lp-gap) 0 0; gap: 5px; background: var(--lp-fill);
+  border-color: var(--line); font-size: var(--lp-text);
+}
+#workspace #planDialog .lp-side > .lp-row {
+  padding-inline: var(--lp-pad); flex-wrap: nowrap; flex: none;
+}
+#workspace #planDialog .lp-side .lp-row {min-width: 0; gap: 6px}
+#workspace #planDialog .lp-row :is(input:not([type=checkbox],[type=range]),select) {
+  background: white; color: var(--ink); text-overflow: ellipsis;
+}
+#workspace #planDialog #lpVersions .lp-row button {
+  min-width: 3.4em; padding-inline: 5px; font-size: var(--lp-text);
+}
+#workspace #planDialog #lpVersions {flex: none; padding-inline: var(--lp-pad)}
+#workspace #planDialog .lp-side details.lp-disclosure > summary {
+  min-height: var(--lp-control); margin: 0; line-height: var(--lp-control);
+  color: var(--lp-deep); font-weight: 600;
+}
+#workspace #planDialog .lp-side details.lp-disclosure[open] > summary {margin-bottom: 5px}
+#workspace #planDialog .lp-version-summary {
+  display: inline-flex; vertical-align: top; gap: 9px;
+  width: calc(100% - 1.6em); justify-content: space-between;
+}
+#workspace #planDialog .lp-version-summary span {flex: none}
+#workspace #planDialog #lpActiveName {
+  flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  text-align: right; font-weight: 550; color: var(--ink);
+}
+#workspace #planDialog .lp-fields {
+  display: grid; grid-template-columns: minmax(0,1fr); gap: var(--lp-gap);
+}
+#workspace #planDialog #lpVersions .lp-fields {gap: 5px}
+#workspace #planDialog :is(#lpSpacingRow:has(#lpSpacingBox[hidden]),.lp-cols:has(#lpSeedBox[hidden])) {
+  grid-template-columns: minmax(0,1fr);
+}
+#workspace #planDialog #lpTabs {
+  padding: 0 var(--lp-pad); flex: none; margin-top: 2px; background: transparent;
+}
+#workspace #planDialog #lpTabs button {min-width: 0; padding-inline: 3px; flex: 1}
+#workspace #planDialog .lp-scroll {
+  margin-top: 2px; overflow: auto; min-height: 0; scrollbar-color: #90a5b8 transparent;
+  padding: var(--lp-gap) var(--lp-pad) 14px; border-top: 1px solid var(--line);
+  scroll-padding-block: 8px; background: var(--lp-panel);
+}
+#workspace #planDialog .lp-side :is(section,section>div:not(.lp-row,.lp-cols),.lp-cols) {
+  gap: var(--lp-gap); min-width: 0;
+}
+#workspace #planDialog .lp-side :is(section,section>div:not(.lp-row,.lp-cols)) {
+  grid-template-columns: minmax(0,1fr);
+}
+#workspace #planDialog .lp-side label {
+  line-height: 1.45; font-weight: 500; color: #344b5f; font-size: var(--lp-text);
+}
+#workspace #planDialog .lp-side label:has(input[type=checkbox]) {cursor: pointer; gap: 6px}
+#workspace #planDialog .lp-side label :is(input:not([type=checkbox]),select,textarea) {margin-top: 2px}
+#workspace #planDialog .lp-side label input[type=checkbox] {margin: 0}
+#workspace #planDialog .lp-side select {text-overflow: ellipsis}
+#workspace #planDialog .lp-side .lp-scroll textarea {
+  resize: vertical; min-height: 56px; height: auto; padding: 5px 7px; line-height: 1.45;
+  font-family: Consolas, "Microsoft YaHei UI", monospace;
+}
+#workspace #planDialog .lp-side input[type=file] {font-size: 12px; min-width: 0}
+#workspace #planDialog .lp-side input[type=file]::file-selector-button {
+  color: var(--ink); background: var(--lp-fill); padding: 4px 7px; margin-right: 6px;
+  border: 1px solid var(--edge); border-radius: 2px; cursor: pointer;
+}
+#workspace #planDialog .lp-side :is(p,#lpDetail,#lpReview) {
+  color: var(--muted); font-size: 12px; line-height: 1.55;
+}
+#workspace #planDialog .lp-side details {min-width: 0; overflow-wrap: anywhere}
+#workspace #planDialog .lp-side summary {
+  font-size: var(--lp-text); color: var(--lp-deep); cursor: pointer;
+}
+#workspace #planDialog .lp-side summary:hover {text-decoration: underline}
+#workspace #planDialog .lp-side details[open] summary {margin-bottom: 4px}
+#workspace #planDialog .lp-side :is(#lpImportBox,#lpReview) {
+  margin-top: 2px; padding-top: var(--lp-gap); border-top: 1px solid var(--line);
+}
+#workspace #planDialog .lp-side #lpReview {
+  margin-top: 10px; padding-inline: 0; border-radius: 0; gap: 4px; background: transparent;
+}
+#workspace #planDialog #lpReview:not(:empty) > div:first-child {color: var(--ink); font-weight: 600}
+#workspace #planDialog #lpDetail {
+  border-left: 2px solid #82a7c6; padding: 4px 7px; background: #e9f1f8;
+}
+#workspace #planDialog :is(#lpReview,#lpArcs) button,
+#workspace #planDialog button.danger {
+  background: #fff8f6; color: var(--danger); border-color: #d2a9a4;
+}
+#workspace #planDialog #lpReview button {
+  justify-content: flex-start; text-align: left; font-size: 12px;
+  white-space: normal; padding: 4px 6px; overflow-wrap: anywhere;
+}
+#workspace #planDialog :is(#lpReview,#lpArcs) button:enabled:hover,
+#workspace #planDialog button.danger:enabled:hover {
+  background: #ffe9e4; color: #92261d; border-color: #ac4d44;
+}
+#workspace #planDialog .lp-bar {
+  flex: none; background: var(--lp-head); border-color: var(--line);
+  padding: 5px var(--lp-pad); gap: var(--lp-gap);
+}
+#workspace #planDialog #lpStatus {
+  min-width: 0; line-height: 1.45; font-size: var(--lp-text); color: #25435e;
+}
+#workspace #planDialog #lpStatus[data-error=true] {color: var(--danger); font-weight: 600}
+#workspace #planDialog .lp-bar button {padding-inline: 12px}
+
+/* Research beams. Separate path selection, playback, and editable arc fields. */
+#workspace #planDialog .lp-path-header {min-height: 21px}
+#workspace #planDialog .lp-path-header strong {font-size: var(--lp-text); color: var(--ink)}
+#workspace #planDialog .lp-path-actions :is(#lpScreen,#lpOptimize) {
+  flex: 1; padding-inline: 4px; background: #e2eef9; color: var(--lp-deep);
+  border-color: #9ab7ce; font-weight: 600;
+}
+#workspace #planDialog .lp-path-actions :is(#lpScreen,#lpOptimize):enabled:hover {
+  background: #c7e0f7; border-color: var(--accent);
+}
+#workspace #planDialog #lpTrace, #workspace #planDialog #lpSweepBox {
+  border-radius: 2px; padding: 7px; background: var(--lp-fill); border: 1px solid var(--line);
+}
+#workspace #planDialog #lpTrace {gap: 4px; color: var(--ink); background: #e8f0f7}
+#workspace #planDialog #lpTraceLabel {font-size: var(--lp-text); color: #244b70}
+#workspace #planDialog #lpTraceAt {margin: 0; min-width: 0; width: auto; color: var(--ink)}
+#workspace #planDialog #lpTracePlay {
+  min-width: 54px; border-color: #92adc6; background: #f9fcff; color: var(--lp-deep);
+}
+#workspace #planDialog #lpTracePlay:hover {background: var(--lp-selected)}
+#workspace #planDialog #lpQuickArcs button {flex: 1; font-size: 12px; padding-inline: 4px}
+#workspace #planDialog #lpArcPick button {
+  padding: 1px 8px; background: #fff; font-size: 18px; border-color: var(--edge); color: var(--ink);
+}
+#workspace #planDialog #lpArcs fieldset {border-color: var(--line)}
+#workspace #planDialog #lpArcs legend, #workspace #planDialog #lpShares {
+  font-size: 12px; color: var(--lp-deep); padding-inline: 3px;
+}
+#workspace #planDialog #lpArcs .lp-arc-meta {font-size: 12px; color: var(--muted); flex-wrap: wrap}
+#workspace #planDialog #lpArcs button {font-size: 12px; padding: 2px 6px; min-height: 24px}
+#workspace #planDialog #lpArcs .lp-bars i {background: var(--accent); border-radius: 0}
+#workspace #planDialog #lpArcs .lp-bars i[data-muted=true] {background: #98a7b4}
+#workspace #planDialog #lpArcs input:disabled {color: #627383; background: #e0e6ec}
+#workspace #planDialog #lpArcs :is(input,select):invalid,
+#workspace #planDialog #lpArcs [aria-invalid=true] {border-color: var(--danger)}
+#workspace #influenceRunning {
+  color: var(--desk-ink, #1e3042); background: var(--desk-selected, #d7eaf9);
+  border: 1px solid #84a9c6; width: 100%; font-size: 13px; margin-bottom: 6px;
+}
+@media (min-width: 1700px) and (min-height: 870px) {
+  #workspace #ctBoard .lp-views, #workspace #planDialog {
+    --lp-control: 31px; --lp-pad: 13px; --lp-gap: 10px; --lp-text: 14px;
+  }
+  #workspace #lpGrid .lp-tile :is(.lp-tile-name,.lp-caption), #workspace #lpPosition {font-size: 13px}
+  #workspace #planDialog .lp-side :is(p,#lpDetail,#lpReview) {font-size: 13px}
+}
+@media (min-width: 1001px) and (max-height: 800px) {
+  #workspace #ctBoard .lp-views, #workspace #planDialog {--lp-gap: 6px; --lp-control: 26px}
+  #workspace #planDialog .lp-side {gap: 4px}
+  #workspace #planDialog .lp-bar {padding-block: 4px}
+  #workspace :is(#ctBoard,#planDialog) .lp-footer {padding-block: 2px; min-height: 27px}
+  #workspace #lpGrid .lp-tile :is(.lp-tile-name,.lp-caption) {min-height: 21px; padding-block: 2px}
+}
+@media (max-width: 1000px), (max-height: 539px) {
+  /* The editor is an inline dialog. Only an actual modal should lock this page. */
+  body:has(#planDialog[open]):not(:has(dialog:modal)) {overflow: auto}
+  #workspace #planDialog[open] {max-height: none; height: auto; overflow: visible}
+  #workspace #planDialog .lp-work {flex: auto; overflow: visible}
+  #workspace #planDialog .lp-side {border-left: 0; border-top: 1px solid var(--line); min-height: 0}
+  #workspace #planDialog .lp-scroll {flex: auto; overflow: visible; max-height: none}
+  #workspace #planDialog .lp-bar {flex-wrap: wrap; padding: 5px 8px}
+}
+@media (max-width: 520px) {
+  #workspace #planDialog .dialog-head {gap: 6px}
+  #workspace #planDialog .lp-side {--lp-pad: 7px; --lp-text: 12px}
+  #workspace #planDialog .lp-row {flex-wrap: wrap}
+  #workspace #planDialog #lpVersions .lp-row {flex-wrap: nowrap}
+  #workspace #planDialog #lpStatus {flex: 1 0 100%}
+  #workspace #planDialog .lp-bar button {flex: 1; min-width: 0; padding-inline: 4px}
+}
+
+/* Path comparison and optimisation keep the research limitations visible. */
+#lpCompare, #influenceDialog {
+  padding: 0; max-width: 98vw; max-height: 94dvh; overflow: hidden;
+  border-radius: 3px; border: 1px solid #70869a;
+  background: var(--lp-panel); box-shadow: 0 14px 48px #0c203b44;
+  font-size: var(--lp-text); scrollbar-color: #93a8b9 transparent; scrollbar-width: thin;
+}
+#lpCompare::backdrop, #influenceDialog::backdrop {background: #1224377d}
+#lpCompare :is(.dialog-head,.dialog-foot), #influenceDialog :is(header,footer) {
+  display: flex; flex: none; align-items: center; gap: 8px 12px;
+  padding: 6px 11px; background: var(--lp-head); border-color: var(--line);
+}
+#lpCompare .dialog-head {
+  justify-content: flex-start; flex-wrap: nowrap;
+}
+#lpCompare #lpCompareNote, #influenceDialog .if-badge {
+  font-size: 12px; color: #774605; background: #fff5dd; padding: 2px 7px;
+  border: 1px solid #d8bf87; border-radius: 2px; line-height: 1.5;
+}
+#lpCompare .dialog-foot {flex-wrap: wrap}
+#lpCompare .dialog-body {padding: 12px 14px; font-size: var(--lp-text); min-width: 0}
+#lpCompare #lpCompareMeta, #lpCompare #lpCompareChoice, #lpCompare #lpCompareHelp p {
+  min-width: 0; overflow-wrap: anywhere; color: var(--muted); font-size: var(--lp-text);
+}
+#lpCompare #lpCompareOwner {
+  width: auto; max-width: 100%; color: var(--ink); background: #fff; font-size: var(--lp-text);
+}
+#lpCompare #lpCompareWarning, #influenceDialog .if-warn {
+  color: #814708; background: #fff3db; border-left: 3px solid #c78726; padding: 5px 8px;
+}
+#lpCompare .lp-screen-tools label, #lpCompare .lp-screen-others button {font-size: var(--lp-text)}
+#lpCompare .lp-screen-scroll, #influenceDialog .if-scroll {
+  min-width: 0; max-width: 100%; overflow: auto; border: 1px solid var(--line);
+  border-radius: 0; background: white; scroll-padding-top: 32px;
+}
+#lpCompare .lp-screen-scroll {margin: 10px 0; max-height: 46dvh}
+#lpCompare table, #influenceDialog table {
+  table-layout: auto; border-collapse: separate; border-spacing: 0;
+  font-size: var(--lp-text); color: var(--ink); line-height: 1.4;
+}
+#lpCompare :is(td,th), #influenceDialog :is(th,td) {
+  width: auto; font-weight: 400; padding: 7px 9px; text-align: right;
+  white-space: nowrap; color: inherit; border-width: 0;
+}
+#lpCompare :is(td,th):first-child, #influenceDialog :is(th,td):first-child {text-align: left}
+#lpCompare thead th, #influenceDialog thead th {
+  background: var(--lp-head); font-weight: 600; color: #32485d;
+  border-bottom: 1px solid var(--line);
+}
+#lpCompare tbody tr, #influenceDialog tbody tr {background: white}
+#lpCompare tbody tr:nth-child(even), #influenceDialog tbody tr:nth-child(even) {background: #f1f5f9}
+#lpCompare tbody tr + tr > *, #influenceDialog tbody tr + tr > * {border-top: 1px solid #d8e1e9}
+#lpCompare #lpCompareRows tr:hover, #influenceDialog tbody tr:hover {background: #e5eff8}
+#lpCompare #lpCompareRows tr[data-picked=true], #influenceDialog table tr[data-current=true] {
+  background: var(--lp-selected); color: #113c60;
+}
+#lpCompare #lpCompareRows tr[data-picked=true] th {box-shadow: inset 3px 0 var(--accent)}
+#lpCompare th label span {white-space: normal; overflow-wrap: anywhere}
+#lpCompare th small {
+  color: #19507b; background: #e5f2fe; border: 1px solid #aac5dc; border-radius: 2px;
+}
+#lpCompare .lp-gain, #influenceDialog :is(.if-better,.if-pass) {color: #126048; font-weight: 600}
+#lpCompare .lp-loss {color: #96460a; font-weight: 600}
+#lpCompare .lp-screen-others button {white-space: normal; color: var(--lp-deep); background: #f7fbff}
+#lpCompare .lp-screen-others button:hover {color: var(--lp-deep); background: var(--lp-selected)}
+#lpCompare .lp-direction-values {gap: 6px 15px}
+#lpCompare #lpCompareHelp summary, #influenceDialog summary {
+  color: var(--lp-deep); cursor: pointer; font-size: var(--lp-text);
+}
+#lpCompare #lpCompareHelp summary:hover, #influenceDialog summary:hover {text-decoration: underline}
+@media (max-width: 700px) {
+  #lpCompare .dialog-head {flex-wrap: wrap}
+  #lpCompare #lpCompareNote {order: 3; flex: 1 0 100%}
+  #lpCompare .dialog-body {padding: 8px}
+  #lpCompare .lp-screen-tools {gap: 6px 10px}
+  #lpCompare .lp-screen-tools label {margin-left: 0}
+}
+
+/* Optimisation results and settings scroll independently on desktop. */
+#influenceDialog {width: min(1140px,96vw); height: min(768px,91dvh)}
+#influenceDialog header {border-bottom: 1px solid var(--line)}
+#influenceDialog header > div {
+  display: flex; min-width: 0; flex: 1; align-items: center; gap: 12px;
+}
+#influenceDialog :is(h2,h3,h4,p) {margin: 0; line-height: 1.55}
+#influenceDialog h3 {font-size: 15px}
+#influenceDialog h4 {font-size: 13px}
+#influenceDialog :is(#ifName,#ifMeta,#ifPhotons,.if-dim) {font-size: 13px; color: var(--muted)}
+#influenceDialog #ifName {white-space: nowrap; text-overflow: ellipsis; overflow: hidden}
+#influenceDialog .if-layout {
+  display: grid; min-width: 0; min-height: 0; flex: 1;
+  grid-template-columns: minmax(0,1fr) clamp(268px,24vw,312px);
+  grid-template-areas: "results settings";
+}
+#influenceDialog aside {
+  grid-area: settings; min-width: 0; overflow: auto;
+  background: var(--lp-fill); border-left: 1px solid var(--line); padding: 13px;
+}
+#influenceDialog nav {display: flex; margin-bottom: 13px}
+#influenceDialog nav button {
+  flex: 1; min-width: 0; padding-inline: 3px; border-radius: 0;
+}
+#influenceDialog nav button + button {margin-left: -1px}
+#influenceDialog fieldset {border: 0; margin: 0; padding: 0; min-width: 0}
+#influenceDialog .if-two {
+  display: grid; grid-template-columns: minmax(0,.85fr) minmax(0,1.15fr); gap: 10px;
+}
+#influenceDialog label {display: block; min-width: 0; color: #344b5f; margin-bottom: 9px}
+#influenceDialog :is(input[type=number],select) {
+  display: block; width: 100%; margin-top: 3px; text-overflow: ellipsis;
+}
+#influenceDialog #ifOrganPanel {margin-top: 12px; border-top: 1px solid var(--line)}
+#influenceDialog :is(.if-heading,.if-organ) {
+  display: grid; align-items: center; gap: 5px;
+  grid-template-columns: minmax(0,1fr) 35px 35px; padding: 5px 6px;
+}
+#influenceDialog .if-heading {
+  background: var(--lp-head); border-bottom: 1px solid var(--line);
+  color: var(--ink); padding-right: 14px;
+}
+#influenceDialog .if-heading span {text-align: center}
+#influenceDialog #ifOrgans {
+  max-height: clamp(120px,30dvh,280px); overflow: auto; margin: 0 0 9px; background: white;
+  border-bottom: 1px solid var(--line); scrollbar-gutter: stable; scrollbar-width: thin;
+}
+#influenceDialog .if-organ span {overflow-wrap: anywhere}
+#influenceDialog .if-organ:nth-child(even) {background: #f3f7fa}
+#influenceDialog .if-organ:focus-within, #influenceDialog .if-organ:hover {background: #e0edfa}
+#influenceDialog .if-organ input[type=checkbox] {margin: 0 auto}
+#influenceDialog #ifSideActions {display: grid; gap: 7px; margin-top: 13px}
+#influenceDialog .if-view {
+  grid-area: results; min-width: 0; min-height: 0; display: flex; flex-direction: column;
+  gap: 12px; padding: 14px 16px 0; overflow: auto; scroll-padding-bottom: 65px;
+}
+#influenceDialog :is(#ifTop,#ifProgress>div,.if-row,#ifActions) {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 5px 12px; flex-wrap: wrap; min-width: 0;
+}
+#influenceDialog #ifContent {
+  display: grid; grid-template-columns: minmax(0,1fr); gap: 10px; min-width: 0;
+  overflow-wrap: anywhere; flex: none; padding-bottom: 4px;
+}
+#influenceDialog #ifContent > * {min-width: 0}
+#influenceDialog #ifContent > h4 {margin-bottom: -5px}
+#influenceDialog .if-values {
+  display: grid; gap: 1px; grid-template-columns: repeat(auto-fit,minmax(min(158px,100%),1fr));
+  border: 1px solid var(--line); background: var(--line);
+}
+#influenceDialog .if-values > div {min-width: 0; padding: 8px 11px; background: #e8eff6}
+#influenceDialog .if-values b {
+  display: block; font: 600 19px/1.45 "Segoe UI","Microsoft YaHei UI",sans-serif;
+  color: #153b5b; font-variant-numeric: tabular-nums;
+}
+#influenceDialog #ifActions {
+  justify-content: flex-start; gap: 7px; margin-top: auto; padding-bottom: 12px;
+}
+#influenceDialog #ifActions:not(:empty) {
+  position: sticky; bottom: 0; background: var(--lp-panel); padding-top: 9px;
+  border-top: 1px solid var(--line); z-index: 2;
+}
+#influenceDialog a.if-link {
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+}
+#influenceDialog details {padding: 6px 0; border-top: 1px solid var(--line)}
+#influenceDialog details[open] summary {margin-bottom: 7px}
+#influenceDialog #ifProgress {padding: 12px; background: #e8f0f7; border: 1px solid var(--line)}
+#influenceDialog #ifBar {width: 100%; height: 9px; margin: 10px 0; border-radius: 1px}
+#influenceDialog #ifBar::-webkit-progress-bar {background: #c7d5e2}
+#influenceDialog #ifBar::-webkit-progress-value {border-radius: 1px; background: var(--accent)}
+#influenceDialog #ifStop {color: #88410c; background: #fff6e7; border-color: #c69b64}
+#influenceDialog #ifStop:enabled:hover {background: #ffe8c5}
+#influenceDialog footer {min-height: 36px; border-top: 1px solid var(--line); flex-wrap: nowrap}
+#influenceDialog #ifMessage {flex: 1; min-width: 0; max-height: 20dvh; overflow: auto; overflow-wrap: anywhere}
+#influenceDialog #ifMessage[data-error=true] {color: var(--danger); font-weight: 600}
+#influenceDialog [hidden] {display: none !important}
+@media (max-width: 780px) {
+  #influenceDialog .if-layout {display: block; overflow: auto}
+  #influenceDialog :is(.if-view,aside) {overflow: visible; padding: 10px}
+  #influenceDialog aside {border-left: 0; border-bottom: 1px solid var(--line)}
+  #influenceDialog #ifOrgans {max-height: 140px}
+  #influenceDialog .if-view {min-height: 205px}
+  #influenceDialog #ifActions:not(:empty) {position: static}
+  #influenceDialog .if-values {grid-template-columns: repeat(auto-fit,minmax(min(130px,100%),1fr))}
+  #influenceDialog .if-values b {font-size: 16px}
+}
+@media (max-width: 550px) {
+  #influenceDialog header {flex-wrap: wrap; gap: 5px}
+  #influenceDialog .if-badge {order: 3; flex-basis: 100%}
+}

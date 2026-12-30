@@ -1,0 +1,132 @@
+:root {
+  color-scheme: light;
+  --ink: #142e40;
+  --soft: #516a7d;
+  --line: #d7e1e6;
+  --paper: #fff;
+  --green: #016c64;
+  --orange: #a05105;
+  --faint: #edf8f5;
+  --canvas: #f2f6f8;
+  font: 15px/1.56 "Segoe UI","Microsoft YaHei UI",system-ui,sans-serif;
+  color: var(--ink);
+  background: var(--canvas);
+  font-variant-numeric: tabular-nums;
+}
+* { box-sizing: border-box }
+body,h1,h2,p { margin: 0 }
+[hidden] { display: none !important }
+main,nav { width: min(1272px,94%); margin: auto }
+#load { width: min(580px,94%); margin: 14vh auto; overflow-wrap: anywhere }
+#load p { margin: 8px 0 }
+#load button { margin-top: 8px }
+#load button:disabled { display: none }
+header { background: var(--paper); border-bottom: 1px solid var(--line) }
+nav,.heading,.row,.actions,.brand,.readout,.legend { display: flex; align-items: center; gap: 12px; flex-wrap: wrap }
+nav,.heading,.row { justify-content: space-between }
+nav { min-height: 64px; padding: 10px 0 }
+.brand { font-size: 18px; font-weight: 750 }
+.brand span:last-child { margin-left: 6px; font-size: 15px; color: var(--soft); font-weight: 500 }
+.logo { display: grid; place-items: center; color: #fff; background: var(--green); height: 32px; width: 32px; border-radius: 10px }
+button,select {
+  background: var(--paper); color: var(--ink); border: 1px solid #c6d6df; border-radius: 7px; padding: 7px 13px;
+  font: inherit; font-size: 14px; cursor: pointer; min-height: 36px; max-width: 100%;
+}
+button:hover,select:hover { border-color: var(--green); color: var(--green) }
+button:disabled { opacity: .4; cursor: default }
+:focus-visible { outline: 3px solid #008b91; outline-offset: 2px }
+#previous,#next { font: 22px/1 system-ui; padding: 6px 12px }
+.actions { gap: 7px }
+.heading { padding: 26px 0 19px }
+h1 { font-size: clamp(24px,3vw,32px); line-height: 1.27; margin: 5px 0 }
+h2 { font-size: 18px; font-weight: 650; line-height: 1.5 }
+.tag { font-size: 13px; font-weight: 700; color: var(--green); letter-spacing: .045em }
+p, .row>span, label { color: var(--soft); font-size: 14px }
+.panel, #directions button { background: var(--paper); border: 1px solid var(--line); border-radius: 12px }
+.panel { padding: 20px 23px; margin: 16px 0; min-width: 0 }
+#directions { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(230px,100%),1fr)); gap: 12px }
+#directions button { text-align: left; padding: 13px 18px; overflow: hidden }
+#directions button:hover { border-color: #519e92 }
+#directions button[aria-pressed=true] { background: var(--faint); border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green) }
+#directions b { font-size: 16px; font-weight: 650 }
+#directions strong { display: block; margin: 4px 0; font-size: 27px; color: var(--green); line-height: 1.2 }
+#directions svg { width: 44%; min-width: 77px; height: 50px }
+#directions .row { flex-wrap: nowrap }
+#directions .row span { font-size: 13px }
+.graph { display: grid; grid-template-columns: minmax(0,1.85fr) minmax(310px,1fr); gap: 24px; margin-top: 14px; align-items: center }
+#legend { gap: 8px; color: var(--soft); font-size: 13px }
+.gpu { color: var(--green) }
+.cpu { color: var(--orange) }
+.linekey { display: inline-block; width: 20px; vertical-align: middle; border-top: 3px solid currentColor; margin-right: 6px }
+.cpu .linekey { border-top-style: dashed }
+#curve { min-height: 90px; touch-action: pan-y; margin-top: 4px }
+#curve svg { width: 100%; display: block; cursor: crosshair; overflow: visible }
+svg text { fill: var(--soft); font: 12px "Segoe UI","Microsoft YaHei UI",sans-serif }
+.readout { justify-content: center; gap: 7px 20px; background: var(--canvas); border-radius: 7px; padding: 6px; min-height: 34px; font-size: 13px }
+#metrics { min-width: 0; overflow-x: auto }
+#metrics table { margin: 0 }
+#metrics th,#metrics td { border: 0; font-size: 13px; padding: 6px }
+#metrics td:first-child { color: var(--soft) }
+#metrics tr.emphasis td { font-size: 16px; font-weight: 700; color: var(--green) }
+#metrics tr:nth-child(even) { background: #f5f9fa }
+#stability { margin-top: 13px; padding-top: 12px; border-top: 1px solid var(--line) }
+#stability:empty { display: none }
+#stability p + p { margin-top: 4px }
+#stability strong { color: var(--ink) }
+.scroll { max-height: 365px; overflow: auto; scrollbar-width: thin }
+table { border-collapse: separate; border-spacing: 0; width: 100%; margin: 12px 0 4px; white-space: nowrap; font-size: 14px }
+th,td { text-align: right; padding: 9px 13px; border-bottom: 1px solid #e5ecef }
+th { position: sticky; top: 0; z-index: 1; font-weight: 550; background: var(--canvas); color: var(--soft); font-size: 13px }
+th:first-child,td:first-child { text-align: left }
+.check { display: inline-flex; align-items: center; gap: 3px; margin-left: 9px; cursor: pointer }
+input { accent-color: var(--green); width: 16px; height: 16px }
+#pairs tr[data-selected=true] { background: var(--faint); color: var(--green); font-weight: 650 }
+#pairs th[aria-sort] { background: #e0f4ee; color: var(--green); font-weight: 700 }
+#pairs tbody tr:hover { background: #f2f7f8; cursor: pointer }
+#pairs td button { border: 0; padding: 2px; min-height: 22px; background: none; color: var(--green); font-weight: 700 }
+.caption,#ratios p { font-size: 13px; margin-top: 8px }
+.section { margin: 20px 0 0 }
+summary { color: var(--ink); font-size: 16px; cursor: pointer; font-weight: 650 }
+#method { color: var(--soft); font-size: 14px }
+#methods { margin-top: 12px }
+#method li { margin: 5px 0 }
+#hashes { font-family: Consolas,monospace; overflow-wrap: anywhere; font-size: 13px }
+footer { padding: 5px 0 26px; color: var(--soft); font-size: 13px; text-align: center }
+@media(max-width: 970px) {
+  .graph { grid-template-columns: minmax(0,1fr); gap: 12px }
+  #metrics th,#metrics td { padding: 7px 10px }
+}
+@media(max-width: 600px) {
+  :root { font-size: 14px }
+  main,nav { width: 94% }
+  .panel { padding: 13px 11px; margin: 10px 0 }
+  #directions { gap: 6px; grid-template-columns: repeat(auto-fit,minmax(94px,1fr)) }
+  #directions button { padding: 10px 7px }
+  #directions .row { flex-direction: column; align-items: start; gap: 3px }
+  #directions .row span { font-size: 11px }
+  #directions b { font-size: 14px }
+  #directions strong { font-size: 21px }
+  #directions svg { width: 100%; height: 30px }
+  #directions .reference { display: none }
+  .heading { padding: 18px 0 12px }
+  .brand { font-size: 16px; gap: 7px }
+  .brand span:last-child { display: none }
+  .logo { width: 28px; height: 28px }
+  .actions { gap: 5px }
+  .actions button,.actions select { padding: 5px 8px; font-size: 13px }
+  th,td { font-size: 13px; padding: 7px }
+  #legend { font-size: 12px }
+  #metrics td,#metrics th { padding: 5px }
+}
+@media print {
+  body { background: #fff }
+  main,nav { width: 100% }
+  .actions, #targetLabel, #readout { display: none }
+  .panel { break-inside: avoid; padding: 12px }
+  .scroll { max-height: none; overflow: visible }
+  table { font-size: 10px }
+  #dataTable { break-inside: auto }
+  .graph { grid-template-columns: 1fr }
+  th,td { padding: 5px; font-size: 11px }
+  #directions { grid-template-columns: repeat(3,1fr) }
+}

@@ -1,0 +1,315 @@
+--- a/experiment_queue.py
++++ b/experiment_queue.py
+@@ -78,6 +78,8 @@
+                   app.picker["state"]!="open" and app.environment["state"]=="ready",
+                   "请等待计算环境就绪并完成当前任务。")
+             batch,state=plan.read(app,key)
++            import compute_access
++            compute_access.require(app.environment,batch["spec"]["engine"])
+             check(state["state"]!="complete","本组实验已经完成。")
+             self.stop_pending.clear()
+             self.key=key
+@@ -206,7 +208,7 @@
+             cases=[{k:e[k] for k in ("id","title","digest","structures")} for e in app.entries if e.get("geometry")]
+             live=manager.current
+             running=app.active or {}
+-            status=dict(ready=app.environment["state"]=="ready",busy=bool(manager.key or app.active or app.linac.busy
++            status=dict(gpu=app.environment.get("gpu",True),ready=app.environment["state"]=="ready",busy=bool(manager.key or app.active or app.linac.busy
+                     or getattr(getattr(app,"influence",None),"busy",False)),
+                         message=app.environment["message"],active=live,pausing=bool(manager.key and manager.stop_pending.is_set()),
+                         progress=running.get("progress"),phase=running.get("phase"),live=running.get("live"))
+--- a/experiment_resources.py
++++ b/experiment_resources.py
+@@ -43,7 +43,7 @@
+         if not binary.is_file():binary=Path("/usr/lib/wsl/lib/nvidia-smi")
+     if not binary.is_absolute() or not binary.is_file():return {}
+     with contextlib.suppress(OSError,subprocess.SubprocessError,ValueError):
+-        lines=subprocess.check_output([str(binary),"--query-gpu=index,memory.used","--format=csv,noheader,nounits"],
++        lines=subprocess.check_output([str(binary),"--id="+(os.environ.get("LATTICEMC_GPU_UUID") or os.environ.get("LATTICEMC_GPU_INDEX","0")),"--query-gpu=index,memory.used","--format=csv,noheader,nounits"],
+                 timeout=2,stdin=subprocess.DEVNULL,stderr=subprocess.DEVNULL,
+                 creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0),text=True)
+         return {str(int(i)):int(m)*1048576 for i,m in (s.split(",") for s in lines.splitlines())}
+--- a/influence_api.py
++++ b/influence_api.py
+@@ -220,7 +220,8 @@
+         keys=options(ctx,plan,params)
+         with app.lock:
+             self._free()
+-            check(app.environment["state"]=="ready","请先完成本机计算环境检查。")
++            import compute_access
++            compute_access.require(app.environment,"gpu")
+             key=records.identifier()
+             path=folder(app,True)/key
+             path.mkdir()
+--- a/ui/device_stats.py
++++ b/ui/device_stats.py
+@@ -38,7 +38,7 @@
+         return None
+     try:
+         result = subprocess.run(
+-            [str(exe), "--id=0", "--query-gpu=index,name,utilization.gpu,memory.used,memory.total",
++            [str(exe), "--id="+(os.environ.get("LATTICEMC_GPU_UUID") or os.environ.get("LATTICEMC_GPU_INDEX","0")), "--query-gpu=index,name,utilization.gpu,memory.used,memory.total",
+              "--format=csv,noheader,nounits"],
+             cwd=exe.parent, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+             stderr=subprocess.DEVNULL, creationflags=subprocess.CREATE_NO_WINDOW,
+--- a/ui/experiments/experiments.js
++++ b/ui/experiments/experiments.js
+@@ -329,7 +329,9 @@
+     pause.disabled=status.pausing||inFlight;controls.append(pause);
+   }else if(b.state!=='complete'){
+     const go=button(b.state==='ready'?'启动实验':'继续实验',()=>operate('start',b.id),'primary');
+-    go.disabled=!status.ready||status.busy||inFlight;controls.append(go);
++    const offline=status.gpu===false&&spec.engine!=='cpu';
++    if(offline){go.title='GPU 不可用，请先检查驱动';go.textContent='等待 GPU';}
++    go.disabled=offline||!status.ready||status.busy||inFlight;controls.append(go);
+   }
+   const desc=make('div',null,'row');
+   desc.append(badge(b.state),make('strong',b.done+' / '+b.total+' 项'),make('span',b.id,'note'));
+@@ -393,7 +395,7 @@
+     listing=data;
+     if(changed){invalidate();detailVersion='';}
+     const status=data.status;
+-    $('connection').textContent=status.ready?(status.busy?'正在计算':'环境就绪'):'环境未就绪';
++    $('connection').textContent=status.ready?(status.busy?'正在计算':status.gpu===false?'仅 CPU 就绪':'环境就绪'):'环境未就绪';
+     $('connection').title=status.message;
+     $('connection').className=status.ready?'ok':'';
+     if(load){
+@@ -408,7 +410,7 @@
+     selected=item?.id||'';
+     queueView(data);
+     if(!item){$('detailCard').hidden=true;return}
+-    const mark=JSON.stringify([item,status.ready,status.busy,status.pausing]);
++    const mark=JSON.stringify([item,status.ready,status.gpu,status.busy,status.pausing]);
+     if(mark===detailVersion){drawLive(status,item);return}
+     const detail=await api('detail',{id:item.id});
+     if(version!==pollVersion)return;
+--- a/ui/home/session-flow.js
++++ b/ui/home/session-flow.js
+@@ -52,7 +52,7 @@
+   // Resolve the original selection against the latest poll at confirmation.
+   // History can recover failed/cancelled work; startup only suggests a pause.
+   function resumeCandidate(state, job) {
+-    if (!state || busy(state) || state.environment?.state !== 'ready' ||
++    if (!state || busy(state) || state.environment?.state !== 'ready' || (state.environment?.gpu===false && job?.config?.engine!=='cpu') ||
+         !resumableRecord(state,job)) return null;
+     const current = history(state).find(entry => entry?.id === job.id);
+     return resumableRecord(state,current) && current.state === job.state &&
+@@ -133,7 +133,7 @@
+       if (resume) {
+         out.paused = job;
+         out.progress = savedProgress(job);
+-        out.canResume = !busy(state) && state.environment?.state === 'ready';
++        out.canResume = !busy(state) && state.environment?.state === 'ready' && (job.config.engine==='cpu'||state.environment?.gpu!==false);
+       }
+       if (result) out.result = job;
+       if (out.paused && out.result) break;
+--- a/ui/home/workbench.js
++++ b/ui/home/workbench.js
+@@ -610,11 +610,17 @@
+ window.addEventListener('hospital-view',()=>{if(draft)refreshButtons();});
+ function refreshButtons() {
+   const hold=locked();
+-  message('engineNotice',draft?.engine==='pair'&&!active?'已载入历史对照。新建计算请选择 GPU 或 CPU。':'');
++  const missingGpu=state?.environment?.state==='ready'&&state.environment.gpu===false;
++  for (const e of $('engine').querySelectorAll('button[data-value="gpu"]')) {
++    e.disabled=missingGpu;
++    e.title=missingGpu?(state.environment.gpu_reason||'GPU 未就绪'):'';
++  }
++  message('engineNotice',missingGpu&&draft?.engine==='gpu'&&!active?'GPU 未就绪，请选择 CPU 或查看环境。':draft?.engine==='pair'&&!active?'已载入历史对照。新建计算请选择 GPU 或 CPU。':'');
+   const ready=online&&state?.environment?.state==='ready';
++  const available=ready&&(!missingGpu||draft?.engine==='cpu');
+   $('fields').disabled=hold;
+   $('reset').disabled=hold;
+-  $('run').disabled=window.HospitalReview.active()||hold||!ready||draft?.engine==='pair'||!draft?.points.length||!validPackets(draft?.packets);
++  $('run').disabled=window.HospitalReview.active()||hold||!available||draft?.engine==='pair'||!draft?.points.length||!validPackets(draft?.packets);
+   $('openPlan').disabled=hold||!online||!CT||CT.read_only===true||!geometryOf(CT).native;
+   $('flowPlans').disabled=$('openPlan').disabled;
+   $('advanced').disabled=Boolean(CT?.read_only);
+@@ -626,14 +632,14 @@
+   $('applyPoints').disabled=hold || Boolean($('pointDialog').open && !$('pointError').hidden);
+   $('applyOptions').disabled=hold||gridBusy;
+   $('doctor').disabled=!online||hold||state?.environment?.state==='checking';
+-  $('addCase').disabled=$('doctor').disabled;
++  $('addCase').disabled=!online||hold;
+   $('cancel').disabled=Boolean(lock)||!online||Number(active?.progress)>76;
+   $('pause').disabled=$('cancel').disabled||Boolean(active?.live?.pausing);
+-  $('resume').disabled=hold||!ready;
++  $('resume').disabled=hold||!available;
+   $('quit').disabled=Boolean(lock)||!online||taskActive();
+   $('openDir').disabled=!online||Boolean(lock);
+   $('records').querySelectorAll('button').forEach(b=>{
+-    b.disabled=Boolean(lock)||!online||(b.dataset.act==='load'&&hold)||(b.dataset.act==='resume'&&(hold||!ready));
++    b.disabled=Boolean(lock)||!online||(b.dataset.act==='load'&&hold)||(b.dataset.act==='resume'&&(hold||!ready||(missingGpu&&b.dataset.arm!=='cpu')));
+   });
+   ['previous','next','point','minus','plus','home','fit','lines','shells','numbers'].forEach(id=>$(id).disabled=!draft);
+   if(!draft?.points.length)for(const id of ['point','previous','next'])$(id).disabled=true;
+@@ -642,7 +648,7 @@
+   $('influenceRunning').disabled=!online||Boolean(lock);
+   if(lastStudy)text('influenceRunning',state?.influence?'查看筛选 · '+lastStudy.progress+'%':'查看上次筛选');
+   const run=state?.influence?'晶格优化中':state?.linac?'水箱模拟中':lock==='run'?'正在提交':(importing()?'等待导入窗口':taskActive()?'任务运行中':!online?'连接本机服务':
+-            !ready?(state?.environment?.state==='error'?'请先检查环境':'正在检查环境'):
++            !ready?(state?.environment?.state==='error'?'计算环境未就绪':'正在检查环境'):!available?'请选择 CPU':
+             {gpu:'开始 GPU 模拟',cpu:'开始 CPU 模拟',pair:'请选择 GPU 或 CPU'}[draft?.engine] || '准备模拟');
+   text('runLabel',CT?.read_only?'仅浏览 CT':draft&&!draft.points.length?'请先布球':run);
+   workspace.update({ct:CT,isNative:Boolean(CT&&geometryOf(CT).native),draft,
+@@ -1611,7 +1617,7 @@
+ }
+ function rowButton(parent,name,action,job) {
+   const b=make('button',name,action==='resume'?'primary':'outline');
+-  b.type='button';b.dataset.act=action;
++  b.type='button';b.dataset.act=action;b.dataset.arm=job.config?.engine||'';
+   b.addEventListener('click',()=>{
+     if(action==='resume') resumeJob(job,true);
+     else if (action==='load') loadJob(job); else openFolder(job,true);
+@@ -1828,7 +1834,7 @@
+   online=connected;
+   const env=state?.environment;
+   const connection=online ? env?.state||'checking' : 'error';
+-  const label=online ? labels[connection]||'检查环境中' : '连接中断';
++  const label=online ? connection==='ready'&&env.gpu===false?'仅 CPU 就绪':connection==='error'?'浏览模式':labels[connection]||'检查环境中' : '连接中断';
+   $('env').dataset.state=connection;
+   text('envLabel',label);
+   text('envState',label);
+@@ -2038,6 +2044,7 @@
+   event.preventDefault();
+   if(event.submitter!==$('run')||!flow.canSubmit())return;
+   if (locked()||!online||state.environment.state!=='ready') return;
++  if(state.environment.gpu===false&&draft.engine!=='cpu'){message('configError','GPU 未就绪，请选择 CPU。');return;}
+   if(!['gpu','cpu'].includes(draft.engine)){$('engine').querySelector('button').focus();return;}
+   packetsChanged();
+   if (!validPackets(draft.packets)) {$('packets').focus();return;}
+--- a/workbench.py
++++ b/workbench.py
+@@ -24,7 +24,7 @@
+ from settings import check, read, sha
+ 
+ HOME = Path(__file__).resolve().parent
+-DISTRIBUTION = "G4-Ubuntu"
++import compute_access
+ 
+ 
+ class Cancelled(Exception):
+@@ -41,30 +41,11 @@
+ 
+ 
+ def runtime_dir():
+-    configured = os.environ.get("LATTICE_RUNTIME")
+-    if configured:
+-        path = Path(configured)
+-        check(path.is_absolute(), "LATTICE_RUNTIME 请使用本机的绝对路径。")
+-        return path.resolve()
+-    return HOME.parent.parent / "LatticeGPURuntime"
++    return HOME.parent/"Engine"
+ 
+ 
+ def command(path=None):
+-    runtime = os.environ.get("LATTICE_RUNTIME", "")
+-    if runtime.startswith("/") and not runtime.startswith("//"):
+-        check(not re.search(r"[\r\n\x00:;]", runtime) and ".." not in runtime.split("/"),
+-              "请使用规范的 WSL 运行库路径。")
+-    else:
+-        runtime = wsl_path(runtime_dir())
+-    args = ["env", "LATTICE_RUNTIME=" + runtime, "bash", "run.sh"]
+-    args += ["--doctor"] if path is None else ["--job", wsl_path(path)]
+-    if os.name != "nt":
+-        return args
+-    wsl = Path(os.environ["SystemRoot"]) / "System32" / "wsl.exe"
+-    check(wsl.is_file(), "找不到 Windows 的 WSL 组件。")
+-    distro = os.environ.get("LATTICE_WSL") or DISTRIBUTION
+-    check(re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}", distro), "请检查 WSL 发行版名称。")
+-    return [str(wsl), "-d", distro, "-u", "root", "--cd", wsl_path(HOME), "--exec", *args]
++    return compute_access.command(path,wsl_path)
+ 
+ 
+ class _CTSession:
+@@ -159,7 +140,7 @@
+                  path.parent.name == "staging" and (path.parent.parent / "cancel.request").exists()):
+         raise Cancelled()
+     check(not error and code == 0 and progress == 76,
+-          error or "WSL 计算环境没有返回完整记录。请检查所选 WSL 发行版和项目配置。")
++          error or "计算服务没有启动。请检查 WSL2、Ubuntu 24.04、Python 3 和磁盘挂载，仍可继续浏览。")
+ 
+ 
+ launch.ct_session = _CTSession
+@@ -259,7 +240,7 @@
+         with self.lock:
+             check(not self.linac.busy and not self.influence.busy and not self.stopping.is_set() and not self.experiments.key and self.active is None and
+                   self.environment["state"] != "checking" and self.picker["state"] != "open", "正在执行其他操作。")
+-            self.environment = dict(state="checking", message="正在核对 Windows 和 WSL 计算环境。")
++            self.environment = dict(state="checking", cpu=False, gpu=False, message="正在检查 WSL2 计算环境。可先导入、浏览或布球。")
+             try:
+                 self.doctor_thread = threading.Thread(target=self._doctor, daemon=True, name="doctor")
+                 self.doctor_thread.start()
+@@ -271,31 +252,28 @@
+                 self.tick()
+ 
+     def _doctor(self):
+-        gpu = []
+-        def notify(value, detail):
+-            if value == 5:
+-                gpu.append(detail)
++        reports=[]
++        def notify(value,detail):
++            if value==5:
++                reports.append(detail)
++                return
++            with self.lock:self.environment["message"]=detail
++        try:
++            launch(None,notify)
++            caps=compute_access.availability(reports)
++            # Import can finish while the offline engine is being verified.
++            # Never publish an older case list from the compute thread.
+             with self.lock:
+-                self.environment["message"] = detail
+-        try:
+-            launch(None, notify)
+-            entries, invalid = records.catalog(self.cases)
+-            message = "".join(gpu) + "已检查 Geant4 11.4.3、Celeritas 0.7.1、CT 体素库、数据集和能谱。"
+-            if invalid:
+-                message += f"有 {invalid} 个本机项目未通过核对，已跳过。"
+-            with self.lock:
+-                self.entries, self.invalid = entries, invalid
+-                self.environment = dict(state="ready", message=message)
++                msg=caps.pop("summary")
++                if self.invalid:msg+=f"有 {self.invalid} 个本机项目未通过核对，已跳过。"
++                self.environment=dict(state="ready",message=msg,**caps)
+         except Exception as exc:
+-            with self.lock:
+-                self.environment = dict(state="error", message=error_text(exc))
+-        finally:
+-            self.tick()
++            with self.lock:self.environment=dict(state="error",cpu=False,gpu=False,message=error_text(exc))
++        finally:self.tick()
+ 
+     def select_case(self):
+         with self.lock:
+-            check(not self.linac.busy and not self.influence.busy and not self.stopping.is_set() and not self.experiments.key and not self.active and self.picker["state"] != "open"
+-                  and self.environment["state"] != "checking", "正在执行其他操作。")
++            check(not self.linac.busy and not self.influence.busy and not self.stopping.is_set() and not self.experiments.key and not self.active and self.picker["state"] != "open", "正在执行其他操作。")
+             self.picker = dict(serial=self.picker["serial"] + 1, state="open", id="",
+                                message="请选择病例文件夹，软件会自动扫描 CT 和放疗对象。")
+             try:
+@@ -345,6 +323,7 @@
+             check(self.picker["state"] != "open", "请先完成影像导入。")
+             check(self.environment["state"] == "ready", "请先检查计算环境。")
+             cfg = st.validated(cfg, self.cases)
++            compute_access.require(self.environment,cfg["engine"])
+             if cfg["phantom"] == "case":
+                 current = self.case(cfg["case_id"])
+                 check(current["digest"] == sha(self.cases / current["id"] / "case.json"),
+@@ -357,6 +336,7 @@
+             check(not self.linac.busy and not self.influence.busy and not self.stopping.is_set() and not self.experiments.key
+                   and not self.active and self.picker["state"]!="open" and self.environment["state"]=="ready",
+                   "工作台状态已改变，请检查当前任务。")
++            compute_access.require(self.environment,cfg["engine"])
+             path = records.request(self.results, self.cases, cfg)
+             job = records.initial(path)
+             return self._begin(path,job)
+@@ -388,6 +368,7 @@
+             check(not old.get("experiment") and not os.path.lexists(path/"experiment.json"),"请在批量实验页继续本组实验。")
+             job=records.initial(path)
+             check(old["config"]==job["config"],"原任务输入发生改变。")
++            compute_access.require(self.environment,job["config"]["engine"])
+             longjob.inputs(path,self.cases,job["config"])
+             job["live"]=longjob.restore_live(path,job["config"],environment=self.environment)
+             for flag in ("pause.request","cancel.request"):

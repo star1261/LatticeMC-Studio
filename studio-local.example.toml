@@ -1,0 +1,8 @@
+# Copy to .studio-local.toml and set paths for this workstation.
+out = "../Build/LatticeMC-Studio"
+dependencies = "../Dependencies/LatticeMC/0.15.0-rc3"
+# Source bootstrap saves its choice in out/verify. Override that pair only when needed.
+# wsl = "Ubuntu-24.04"
+# runtime = "/opt/latticemc-source/0.15/runtime"
+# data = "../ResearchData"
+# browser = "C:/Program Files/Google/Chrome/Application/chrome.exe"

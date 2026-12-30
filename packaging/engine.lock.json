@@ -1,0 +1,662 @@
+{
+  "arch": "75-real;86-real;89-real;120",
+  "coverage": {
+    "bin/device_check": {
+      "ptx": {
+        "sm_120": 1
+      },
+      "sass": {
+        "sm_120": 2,
+        "sm_75": 2,
+        "sm_86": 2,
+        "sm_89": 2
+      },
+      "sha256": "a60845dbb0c97439a1f2ed5d4558f5e88fd4cddc87dca3adf94f854b71ed3545"
+    },
+    "bin/regular-influence/lattice_gpu": {
+      "ptx": {
+        "sm_120": 17
+      },
+      "sass": {
+        "sm_120": 17,
+        "sm_75": 17,
+        "sm_86": 17,
+        "sm_89": 17
+      },
+      "sha256": "cd1f86596c05bdcaaef72c2a2d3c290738e08e25250ebded4be5e67c9dc9aa96"
+    },
+    "bin/regular-media-influence/lattice_gpu": {
+      "ptx": {
+        "sm_120": 17
+      },
+      "sass": {
+        "sm_120": 17,
+        "sm_75": 17,
+        "sm_86": 17,
+        "sm_89": 17
+      },
+      "sha256": "fdeeaf6cbc06949741fc0492c5664b9dfd186f4de3df4c1524b633d9250916c8"
+    },
+    "bin/regular-media/lattice_gpu": {
+      "ptx": {
+        "sm_120": 17
+      },
+      "sass": {
+        "sm_120": 17,
+        "sm_75": 17,
+        "sm_86": 17,
+        "sm_89": 17
+      },
+      "sha256": "6cd86b71682f76cc3df33848f8c890ebb57a93f0026f797f33e692ad1993c839"
+    },
+    "bin/regular/lattice_gpu": {
+      "ptx": {
+        "sm_120": 17
+      },
+      "sass": {
+        "sm_120": 17,
+        "sm_75": 17,
+        "sm_86": 17,
+        "sm_89": 17
+      },
+      "sha256": "8592ba01d0e7a988dd52a7ae2576e6e1f26dd2fd62f195879312f54b8c45735d"
+    },
+    "combined/libaccel.so": {
+      "ptx": {
+        "sm_120": 1
+      },
+      "sass": {
+        "sm_120": 1,
+        "sm_75": 1,
+        "sm_86": 1,
+        "sm_89": 1
+      },
+      "sha256": "fb004513f2ac16af52d6499fa68836d9cad449ee6bddeed82f759e1e6f9e2634"
+    },
+    "combined/libceleritas.so": {
+      "ptx": {
+        "sm_120": 80
+      },
+      "sass": {
+        "sm_120": 80,
+        "sm_75": 80,
+        "sm_86": 80,
+        "sm_89": 80
+      },
+      "sha256": "09a4a4b42443f7c204099cae39fad7dbcab088b08faf7be409790734175bd229"
+    },
+    "combined/libcorecel.so": {
+      "ptx": {
+        "sm_120": 4
+      },
+      "sass": {
+        "sm_120": 4,
+        "sm_75": 4,
+        "sm_86": 4,
+        "sm_89": 4
+      },
+      "sha256": "e018113732bf95fdd57104bc1ae123334f83b7ebea2393a9e7c09379d28e080b"
+    },
+    "combined/libgeocel.so": {
+      "ptx": {},
+      "sass": {},
+      "sha256": "6994c2b5cbf94fec40d2432baca2830bc0edf645bba75224d276b6a100aa004f"
+    },
+    "combined/liborange.so": {
+      "ptx": {
+        "sm_120": 1
+      },
+      "sass": {
+        "sm_120": 1,
+        "sm_75": 1,
+        "sm_86": 1,
+        "sm_89": 1
+      },
+      "sha256": "620b4111a724d2c1f82ef353cb2d628a4f925f20cf86e7ae98a7b58477c9b31d"
+    },
+    "ct-nav-v2/lib/libaccel.so": {
+      "ptx": {
+        "sm_120": 1
+      },
+      "sass": {
+        "sm_120": 1,
+        "sm_75": 1,
+        "sm_86": 1,
+        "sm_89": 1
+      },
+      "sha256": "fb004513f2ac16af52d6499fa68836d9cad449ee6bddeed82f759e1e6f9e2634"
+    },
+    "ct-nav-v2/lib/libceleritas.so": {
+      "ptx": {
+        "sm_120": 80
+      },
+      "sass": {
+        "sm_120": 80,
+        "sm_75": 80,
+        "sm_86": 80,
+        "sm_89": 80
+      },
+      "sha256": "2394785b5db6954b35f4ad48418711feb7928350312c098204fcab5f33a65737"
+    },
+    "ct-nav-v2/lib/libcorecel.so": {
+      "ptx": {
+        "sm_120": 4
+      },
+      "sass": {
+        "sm_120": 4,
+        "sm_75": 4,
+        "sm_86": 4,
+        "sm_89": 4
+      },
+      "sha256": "e018113732bf95fdd57104bc1ae123334f83b7ebea2393a9e7c09379d28e080b"
+    },
+    "ct-nav-v2/lib/libgeocel.so": {
+      "ptx": {},
+      "sass": {},
+      "sha256": "6994c2b5cbf94fec40d2432baca2830bc0edf645bba75224d276b6a100aa004f"
+    },
+    "ct-nav-v2/lib/liborange.so": {
+      "ptx": {
+        "sm_120": 1
+      },
+      "sass": {
+        "sm_120": 1,
+        "sm_75": 1,
+        "sm_86": 1,
+        "sm_89": 1
+      },
+      "sha256": "dbdebda7d2c0c129f545388d3ddff20b2d45cbb80b16721855ca435a679a8103"
+    },
+    "ct-nav-v3/lib/libaccel.so": {
+      "ptx": {
+        "sm_120": 1
+      },
+      "sass": {
+        "sm_120": 1,
+        "sm_75": 1,
+        "sm_86": 1,
+        "sm_89": 1
+      },
+      "sha256": "fb004513f2ac16af52d6499fa68836d9cad449ee6bddeed82f759e1e6f9e2634"
+    },
+    "ct-nav-v3/lib/libceleritas.so": {
+      "ptx": {
+        "sm_120": 80
+      },
+      "sass": {
+        "sm_120": 80,
+        "sm_75": 80,
+        "sm_86": 80,
+        "sm_89": 80
+      },
+      "sha256": "f990a36a9f390adeb4058686c10a08acef1778330aee9ae723cb684e39189134"
+    },
+    "ct-nav-v3/lib/libcorecel.so": {
+      "ptx": {
+        "sm_120": 4
+      },
+      "sass": {
+        "sm_120": 4,
+        "sm_75": 4,
+        "sm_86": 4,
+        "sm_89": 4
+      },
+      "sha256": "e018113732bf95fdd57104bc1ae123334f83b7ebea2393a9e7c09379d28e080b"
+    },
+    "ct-nav-v3/lib/libgeocel.so": {
+      "ptx": {},
+      "sass": {},
+      "sha256": "6994c2b5cbf94fec40d2432baca2830bc0edf645bba75224d276b6a100aa004f"
+    },
+    "ct-nav-v3/lib/liborange.so": {
+      "ptx": {
+        "sm_120": 1
+      },
+      "sass": {
+        "sm_120": 1,
+        "sm_75": 1,
+        "sm_86": 1,
+        "sm_89": 1
+      },
+      "sha256": "f2932a90ba9f934b9cd9cf0debdf1dbb4ee56411013d4d088bf73ccd49dfc3ec"
+    },
+    "loss-spline/libaccel.so": {
+      "ptx": {
+        "sm_120": 1
+      },
+      "sass": {
+        "sm_120": 1,
+        "sm_75": 1,
+        "sm_86": 1,
+        "sm_89": 1
+      },
+      "sha256": "fb004513f2ac16af52d6499fa68836d9cad449ee6bddeed82f759e1e6f9e2634"
+    },
+    "loss-spline/libceleritas.so": {
+      "ptx": {
+        "sm_120": 80
+      },
+      "sass": {
+        "sm_120": 80,
+        "sm_75": 80,
+        "sm_86": 80,
+        "sm_89": 80
+      },
+      "sha256": "a0869df7717ddffd1d70b331d374490c6a0072ec125e54857b4e907aa4bdb846"
+    },
+    "loss-spline/libcorecel.so": {
+      "ptx": {
+        "sm_120": 4
+      },
+      "sass": {
+        "sm_120": 4,
+        "sm_75": 4,
+        "sm_86": 4,
+        "sm_89": 4
+      },
+      "sha256": "e018113732bf95fdd57104bc1ae123334f83b7ebea2393a9e7c09379d28e080b"
+    },
+    "loss-spline/libgeocel.so": {
+      "ptx": {},
+      "sass": {},
+      "sha256": "6994c2b5cbf94fec40d2432baca2830bc0edf645bba75224d276b6a100aa004f"
+    },
+    "loss-spline/liborange.so": {
+      "ptx": {
+        "sm_120": 1
+      },
+      "sass": {
+        "sm_120": 1,
+        "sm_75": 1,
+        "sm_86": 1,
+        "sm_89": 1
+      },
+      "sha256": "620b4111a724d2c1f82ef353cb2d628a4f925f20cf86e7ae98a7b58477c9b31d"
+    },
+    "orange/liborange.so": {
+      "ptx": {
+        "sm_120": 1
+      },
+      "sass": {
+        "sm_120": 1,
+        "sm_75": 1,
+        "sm_86": 1,
+        "sm_89": 1
+      },
+      "sha256": "69bbdbb72ef54c13c06c95c30306b213c3e2a1fb1cb2d91ef5ab2bec1833a7bf"
+    }
+  },
+  "datasets": [
+    {
+      "bytes": 1113113881,
+      "count": 16092,
+      "env": "G4NEUTRONHPDATA",
+      "file": "G4NDL.4.7.1.tar.gz",
+      "md5": "54f0ed3995856f02433d42ec96d70bc6",
+      "name": "G4NDL",
+      "notices": [],
+      "root": "G4NDL4.7.1",
+      "sha256": "d3acae48622118d2579de24a54d533fb2416bf0da9dd288f1724df1485a46c7c",
+      "source": "https://geant4-data.web.cern.ch/datasets/G4NDL.4.7.1.tar.gz",
+      "tree": "df1550d2eb4a46d59b6879178f271076ded9ab8e84d07b735a37da7b5bbd4c5f",
+      "unpacked": 1134642394,
+      "version": "4.7.1"
+    },
+    {
+      "bytes": 350393595,
+      "count": 11424,
+      "env": "G4LEDATA",
+      "file": "G4EMLOW.8.8.tar.gz",
+      "md5": "328330009df633f7e9b3a9f445745298",
+      "name": "G4EMLOW",
+      "notices": [],
+      "root": "G4EMLOW8.8",
+      "sha256": "b60cfd63176f5d16107e2a25b35b235155032d1735d749670ca50fede12624cf",
+      "source": "https://geant4-data.web.cern.ch/datasets/G4EMLOW.8.8.tar.gz",
+      "tree": "d73242ad5670de922c909a04d87480235277d2d85a4145309c0e86178f217318",
+      "unpacked": 731046315,
+      "version": "8.8"
+    },
+    {
+      "bytes": 11167864,
+      "count": 3366,
+      "env": "G4LEVELGAMMADATA",
+      "file": "G4PhotonEvaporation.6.1.2.tar.gz",
+      "md5": "d80ba9bdefcf9e23487a26adfa273304",
+      "name": "PhotonEvaporation",
+      "notices": [],
+      "root": "PhotonEvaporation6.1.2",
+      "sha256": "02149c0ab91d88ee24e78532558777e39a068b9fcdd199136101ff58e635e742",
+      "source": "https://geant4-data.web.cern.ch/datasets/G4PhotonEvaporation.6.1.2.tar.gz",
+      "tree": "d378a178a3e6213c66e81e57f613db4cbb951e3b526f7b0f82d49448f0c9cf27",
+      "unpacked": 41533573,
+      "version": "6.1.2"
+    },
+    {
+      "bytes": 1035002,
+      "count": 2965,
+      "env": "G4RADIOACTIVEDATA",
+      "file": "G4RadioactiveDecay.6.1.2.tar.gz",
+      "md5": "20d494f73d4bddabd7fab5c06a58895c",
+      "name": "RadioactiveDecay",
+      "notices": [],
+      "root": "RadioactiveDecay6.1.2",
+      "sha256": "a40d7e3ebc64d35555c4a49d0ff1e0945cd605d84354d053121293914caea13a",
+      "source": "https://geant4-data.web.cern.ch/datasets/G4RadioactiveDecay.6.1.2.tar.gz",
+      "tree": "216f49ecbe6a5aecddd3487ef1e3648b6e0ea870736e307e2431c7638fb7ace2",
+      "unpacked": 6316723,
+      "version": "6.1.2"
+    },
+    {
+      "bytes": 17705702,
+      "count": 3362,
+      "env": "G4PARTICLEXSDATA",
+      "file": "G4PARTICLEXS.4.2.tar.gz",
+      "md5": "b63341cc97a472b04ff607b094493174",
+      "name": "G4PARTICLEXS",
+      "notices": [],
+      "root": "G4PARTICLEXS4.2",
+      "sha256": "c52bbf86aaa589b78aba80b16ab0adf1041ea300de5395865b97fcee6eb55851",
+      "source": "https://geant4-data.web.cern.ch/datasets/G4PARTICLEXS.4.2.tar.gz",
+      "tree": "21b9bfbcf154a8627252f077992cd6d659b99c3d5c17dfefc0a0802346b4b338",
+      "unpacked": 44373661,
+      "version": "4.2"
+    },
+    {
+      "bytes": 4293607,
+      "count": 6189,
+      "env": "G4PIIDATA",
+      "file": "G4PII.1.3.tar.gz",
+      "md5": "05f2471dbcdf1a2b17cbff84e8e83b37",
+      "name": "G4PII",
+      "notices": [],
+      "root": "G4PII1.3",
+      "sha256": "6225ad902675f4381c98c6ba25fc5a06ce87549aa979634d3d03491d6616e926",
+      "source": "https://geant4-data.web.cern.ch/datasets/G4PII.1.3.tar.gz",
+      "tree": "5435d01792b0ef3461f19f094ff23891521e6dad9a83a622bc1f1e04a2dc7466",
+      "unpacked": 15116889,
+      "version": "1.3"
+    },
+    {
+      "bytes": 132506346,
+      "count": 41,
+      "env": "G4REALSURFACEDATA",
+      "file": "G4RealSurface.2.2.tar.gz",
+      "md5": "ea8f1cfa8d8aafd64b71fb30b3e8a6d9",
+      "name": "RealSurface",
+      "notices": [],
+      "root": "RealSurface2.2",
+      "sha256": "9954dee0012f5331267f783690e912e72db5bf52ea9babecd12ea22282176820",
+      "source": "https://geant4-data.web.cern.ch/datasets/G4RealSurface.2.2.tar.gz",
+      "tree": "d4ee408d2342d058a073327f5d71bf504f6d48ac405f130352d14aaea97848be",
+      "unpacked": 133318147,
+      "version": "2.2"
+    },
+    {
+      "bytes": 38502,
+      "count": 37,
+      "env": "G4SAIDXSDATA",
+      "file": "G4SAIDDATA.2.0.tar.gz",
+      "md5": "d5d4e9541120c274aeed038c621d39da",
+      "name": "G4SAIDDATA",
+      "notices": [],
+      "root": "G4SAIDDATA2.0",
+      "sha256": "1d26a8e79baa71e44d5759b9f55a67e8b7ede31751316a9e9037d80090c72e91",
+      "source": "https://geant4-data.web.cern.ch/datasets/G4SAIDDATA.2.0.tar.gz",
+      "tree": "9c28c9996ff500db022dc1a960dee90ef7392a6f0f748cc5fa442df6d95abad8",
+      "unpacked": 111295,
+      "version": "2.0"
+    },
+    {
+      "bytes": 170253,
+      "count": 10,
+      "env": "G4ABLADATA",
+      "file": "G4ABLA.3.3.tar.gz",
+      "md5": "b25d093339e1e4532e31038653580ca6",
+      "name": "G4ABLA",
+      "notices": [],
+      "root": "G4ABLA3.3",
+      "sha256": "1e041b3252ee9cef886d624f753e693303aa32d7e5ef3bba87b34f36d92ea2b1",
+      "source": "https://geant4-data.web.cern.ch/datasets/G4ABLA.3.3.tar.gz",
+      "tree": "f767f465c917cc56ce207e97e21e9d22ca3d741a563b37a79ea33d293dd9e59f",
+      "unpacked": 1379864,
+      "version": "3.3"
+    },
+    {
+      "bytes": 99111,
+      "count": 16,
+      "env": "G4INCLDATA",
+      "file": "G4INCL.1.3.tar.gz",
+      "md5": "72c3ff5f7f1e6f727f2ebf3b11ce784f",
+      "name": "G4INCL",
+      "notices": [],
+      "root": "G4INCL1.3",
+      "sha256": "e4b3dbe52acef53536454e22443091212843821bd23628eed846d299599f3bf9",
+      "source": "https://geant4-data.web.cern.ch/datasets/G4INCL.1.3.tar.gz",
+      "tree": "08645ccdde12bb6847ad30e6e355901bb90c953da1ba42949a60f8468ffdcb2c",
+      "unpacked": 254193,
+      "version": "1.3"
+    },
+    {
+      "bytes": 320010,
+      "count": 3,
+      "env": "G4ENSDFSTATEDATA",
+      "file": "G4ENSDFSTATE.3.0.tar.gz",
+      "md5": "c500728534ce3e9fb2fefa0112eb3a74",
+      "name": "G4ENSDFSTATE",
+      "notices": [],
+      "root": "G4ENSDFSTATE3.0",
+      "sha256": "4bdc3bd40b31d43485bf4f87f055705e540a6557d64ed85c689c59c9a4eba7d6",
+      "source": "https://geant4-data.web.cern.ch/datasets/G4ENSDFSTATE.3.0.tar.gz",
+      "tree": "667a00169d38eefe6dcdfbea0264812971bfdc0c39b56314a1359f7f9a2ddb1a",
+      "unpacked": 1964837,
+      "version": "3.0"
+    },
+    {
+      "bytes": 21334030,
+      "count": 21,
+      "env": "G4CHANNELINGDATA",
+      "file": "G4CHANNELING.2.0.tar.gz",
+      "md5": "e853fbcba1e8640f7c3a437253955482",
+      "name": "G4CHANNELING",
+      "notices": [],
+      "root": "G4CHANNELING2.0",
+      "sha256": "662159288644e07b79d7fe091efbebba52b59546b3dc6f5d285b976ad12f2d06",
+      "source": "https://geant4-data.web.cern.ch/datasets/G4CHANNELING.2.0.tar.gz",
+      "tree": "6fb2ce567f0f3fc495c7acd41f0965f7ec00541347fa17d98e2bd6b9b739af39",
+      "unpacked": 70665651,
+      "version": "2.0"
+    }
+  ],
+  "engine": {
+    "bytes": 141249465,
+    "count": 62,
+    "root": "engine",
+    "sha256": "6adec759bc5aaed7ac84ae669bf1612fae19379b85a5dc87f7d17399cc8199ce",
+    "tree": "247c9da41ed4c5d0ecb16d195afa29fcdf1ea5e9cfafd3791443c626da11915c",
+    "unpacked": 477890716
+  },
+  "files": {
+    "bin/device_check": "a60845dbb0c97439a1f2ed5d4558f5e88fd4cddc87dca3adf94f854b71ed3545",
+    "bin/regular-influence/lattice_gpu": "cd1f86596c05bdcaaef72c2a2d3c290738e08e25250ebded4be5e67c9dc9aa96",
+    "bin/regular-media-influence/lattice_gpu": "fdeeaf6cbc06949741fc0492c5664b9dfd186f4de3df4c1524b633d9250916c8",
+    "bin/regular-media/lattice_gpu": "6cd86b71682f76cc3df33848f8c890ebb57a93f0026f797f33e692ad1993c839",
+    "bin/regular/lattice_gpu": "8592ba01d0e7a988dd52a7ae2576e6e1f26dd2fd62f195879312f54b8c45735d",
+    "combined/fingerprint.json": "a21165d26370aafae88174e31a8f9bf8ded0f640e5645b36fa25ec25f9773ba0",
+    "combined/libaccel.so": "fb004513f2ac16af52d6499fa68836d9cad449ee6bddeed82f759e1e6f9e2634",
+    "combined/libceleritas.so": "09a4a4b42443f7c204099cae39fad7dbcab088b08faf7be409790734175bd229",
+    "combined/libcorecel.so": "e018113732bf95fdd57104bc1ae123334f83b7ebea2393a9e7c09379d28e080b",
+    "combined/libgeocel.so": "6994c2b5cbf94fec40d2432baca2830bc0edf645bba75224d276b6a100aa004f",
+    "combined/liborange.so": "620b4111a724d2c1f82ef353cb2d628a4f925f20cf86e7ae98a7b58477c9b31d",
+    "ct-nav-v2/include/orange/OrangeTrackView.hh": "7f07cd125d09da2f8072694e049ab6d6e18b25bb81680d52cea38bd9591685e2",
+    "ct-nav-v2/include/orange/StudioCtNav.i.hh": "16845ceb8c7d8ea7c0566219ef36005861ccffae9da18ff8f3ae9d155f55173d",
+    "ct-nav-v2/lib/fingerprint.json": "7d9b4013fea1a0f64d749e9922acb2d913a132dc5509b57c4f747f5e59f67c2a",
+    "ct-nav-v2/lib/libaccel.so": "fb004513f2ac16af52d6499fa68836d9cad449ee6bddeed82f759e1e6f9e2634",
+    "ct-nav-v2/lib/libceleritas.so": "2394785b5db6954b35f4ad48418711feb7928350312c098204fcab5f33a65737",
+    "ct-nav-v2/lib/libcorecel.so": "e018113732bf95fdd57104bc1ae123334f83b7ebea2393a9e7c09379d28e080b",
+    "ct-nav-v2/lib/libgeocel.so": "6994c2b5cbf94fec40d2432baca2830bc0edf645bba75224d276b6a100aa004f",
+    "ct-nav-v2/lib/liborange.so": "dbdebda7d2c0c129f545388d3ddff20b2d45cbb80b16721855ca435a679a8103",
+    "ct-nav-v2/plan.json": "da6600522a5088ba95e9d2ff5a765ee7c32bcb294d294ba7bcc00711130197c7",
+    "ct-nav-v2/verified.json": "769f47948f561fd4e329f454922b28afcdcd979474b65b7e62750dc3283c4fdc",
+    "ct-nav-v3/include/orange/OrangeTrackView.hh": "7f07cd125d09da2f8072694e049ab6d6e18b25bb81680d52cea38bd9591685e2",
+    "ct-nav-v3/include/orange/StudioCtNav.i.hh": "0882d296ba98133afecc7a4d899d7982a6d414f12b748820635b6169b093104a",
+    "ct-nav-v3/lib/fingerprint.json": "3a85529d834322c8c87b3d6f43bba733e5a1af14131270b0f8bfcdeededfb024",
+    "ct-nav-v3/lib/libaccel.so": "fb004513f2ac16af52d6499fa68836d9cad449ee6bddeed82f759e1e6f9e2634",
+    "ct-nav-v3/lib/libceleritas.so": "f990a36a9f390adeb4058686c10a08acef1778330aee9ae723cb684e39189134",
+    "ct-nav-v3/lib/libcorecel.so": "e018113732bf95fdd57104bc1ae123334f83b7ebea2393a9e7c09379d28e080b",
+    "ct-nav-v3/lib/libgeocel.so": "6994c2b5cbf94fec40d2432baca2830bc0edf645bba75224d276b6a100aa004f",
+    "ct-nav-v3/lib/liborange.so": "f2932a90ba9f934b9cd9cf0debdf1dbb4ee56411013d4d088bf73ccd49dfc3ec",
+    "ct-nav-v3/plan.json": "b6e4a8210b840131a9900dbc90ba90ee9f4715eeeee11153fa59e2a5ac03695a",
+    "ct-nav-v3/verified.json": "c1e578ff5741e238af4d325cc1d4fb3b1d2a84ef33752e41e697f5cdc45de354",
+    "lib/libG4clhep.so": "83cc42492e41583ef457b496f71891f4860957ec1414a63a3f5c11b507f20c49",
+    "lib/libG4digits_hits.so": "b9fc110114e0044a90276733fa73f0c47931ab953ba79702a2e93338b37621c1",
+    "lib/libG4event.so": "80c8cffea49342b49e4e47d812f6738e67a8d90d0afa2543c9a358925bcb1512",
+    "lib/libG4gdml.so": "5c33cdf0630b278b2d5496a2e7960de2c4339b01e7f18f4d6e67911352e7d0b3",
+    "lib/libG4geometry.so": "ed6b5dc17d197c6660924b8f9a9948f2e97a6b24e59fc5e68e805ec7a961b7e4",
+    "lib/libG4global.so": "d2b39a20bdac2b38d8841c67c23b022d18fe42566a8f790e884dd4f8c73bb6ca",
+    "lib/libG4graphics_reps.so": "754ba703684557383c498ddd76c5b83d0694bd8ba609b595e5858dfbae8f47b0",
+    "lib/libG4intercoms.so": "16ff661e5a4a3ccf1ab58c1071d495e2665187edba1ac3e07e99a0212f640e50",
+    "lib/libG4materials.so": "3d21e828eb038c55a7873d576fb73c9d9f6b2bda248c9708537cbff7e383d5ba",
+    "lib/libG4parmodels.so": "a69209dfcf3a85f31da16fcdeccdaaf677b3fe3362e5bc442c277c291abfaa4b",
+    "lib/libG4particles.so": "417429f3004b622d8defcb297d064d14cda4e011a2a3343140dc9fc4dfea6297",
+    "lib/libG4physicslists.so": "d84de6bfb6a3337ddf81abd3885093abcf88843258657e49e5c2821d12536eb1",
+    "lib/libG4processes_core.so": "7fe75b64137df381818cc9838602082fb3bd2a8d5b8243f20b6353bbd97f45a3",
+    "lib/libG4processes_hadronic.so": "42ea3738a7c761abfd8a499f0dbd4a1a0fcc41f843b037c258b39a818c17aaeb",
+    "lib/libG4ptl.so.3": "929b311d9a92ce01a55edc80b26af42fc7a13cf3c93760f0e03137d6fee552f6",
+    "lib/libG4run.so": "55ba77a0007b53643e54272a31deb0207e642cc9a41d3f9ce160d541a1774d08",
+    "lib/libG4track.so": "541b8f6a992774d73229fc649ee6a4faeffb4c3f5947d488d36958ddbe912066",
+    "lib/libG4tracking.so": "5001084b2b638bda6b26a620254ceee1d99f2bad84c2df15db05d295d2bedd70",
+    "lib/libG4zlib.so": "2a8e17d2f74551561b4ea8cacdab94cde1ec1bf111e707ef5cb37d3f9db89792",
+    "lib/libcudart.so.12": "256e6409e4f06f618e1fb53d4844a6b81cdded1013afa8ade40c22f99eb133b7",
+    "loss-spline/changes.json": "91d02a8941083892273b5fe8ae08e50ed3e747645fc981df70195bf3e16e87ad",
+    "loss-spline/fingerprint.json": "6c14efddb29a642da26029616f0796c13069e3ff997f6180bcf2864bd23e6922",
+    "loss-spline/libaccel.so": "fb004513f2ac16af52d6499fa68836d9cad449ee6bddeed82f759e1e6f9e2634",
+    "loss-spline/libceleritas.so": "a0869df7717ddffd1d70b331d374490c6a0072ec125e54857b4e907aa4bdb846",
+    "loss-spline/libcorecel.so": "e018113732bf95fdd57104bc1ae123334f83b7ebea2393a9e7c09379d28e080b",
+    "loss-spline/libgeocel.so": "6994c2b5cbf94fec40d2432baca2830bc0edf645bba75224d276b6a100aa004f",
+    "loss-spline/liborange.so": "620b4111a724d2c1f82ef353cb2d628a4f925f20cf86e7ae98a7b58477c9b31d",
+    "orange/liborange.so": "69bbdbb72ef54c13c06c95c30306b213c3e2a1fb1cb2d91ef5ab2bec1833a7bf",
+    "orange/rect.json": "e1c4c4cfa07c4e730cb9cb8d156aa654bdc8725467cb268b693d73c3f8fbe98f",
+    "prefix/include/corecel/Config.hh": "5c11d7ee8f97d2590cf45fdeda56c48e201b8484cfb4dcd8e1c755f384d77352",
+    "prefix/include/corecel/Version.hh": "deb6dbe2811acff91362931fac15c3e5c0f3326ea6bcce0f23f113c205725257"
+  },
+  "format": "latticemc-portable-1",
+  "patches": {
+    "ct-nav-v2": {
+      "src/celeritas/ext/detail/GeantMicroXsCalculator.cc": "6eaa069018523c9753afe09ff1c9379752f79592eb4bab866db92f5089b78b50",
+      "src/celeritas/ext/detail/GeantProcessImporter.cc": "13c177148e6025b2b1c5124d675e43ccb36dab7d5d16f07f91bbdb9e1e641586",
+      "src/celeritas/geo/detail/BoundaryAction.cc": "e7fb480f691bcaa8e0d11e33bb48eface8f9a496d11f32a621879e293ab4762b",
+      "src/celeritas/mat/MaterialParams.cc": "7d1f8bb3c63670222e54e2910f14c1cbf0c23ebf5dc919e5ec01b9f187e310d1",
+      "src/orange/OrangeParams.cc": "ce721bb98c75ea5a91aa171ad94b14a7d15dc073c058a68028e3068eedd51aad",
+      "src/orange/OrangeTrackView.hh": "7f07cd125d09da2f8072694e049ab6d6e18b25bb81680d52cea38bd9591685e2",
+      "src/orange/StudioCtNav.i.hh": "16845ceb8c7d8ea7c0566219ef36005861ccffae9da18ff8f3ae9d155f55173d",
+      "src/orange/detail/UniverseInserter.cc": "816996b1b1ce020be875b46641bcba308e156b86f7d87411cdd00a9d425c18a5"
+    },
+    "ct-nav-v3": {
+      "src/celeritas/ext/detail/GeantMicroXsCalculator.cc": "6eaa069018523c9753afe09ff1c9379752f79592eb4bab866db92f5089b78b50",
+      "src/celeritas/ext/detail/GeantProcessImporter.cc": "13c177148e6025b2b1c5124d675e43ccb36dab7d5d16f07f91bbdb9e1e641586",
+      "src/celeritas/geo/detail/BoundaryAction.cc": "4cae12e3bcb4f76eb856800e6e03b0f9dd5ad4c16edc57a3f94d94188286c936",
+      "src/celeritas/mat/MaterialParams.cc": "7d1f8bb3c63670222e54e2910f14c1cbf0c23ebf5dc919e5ec01b9f187e310d1",
+      "src/orange/OrangeParams.cc": "7a75c01656c73d72a1a7b17d54dd1797fdc2ae77f6c9c947d1b75ce5e57c6aed",
+      "src/orange/OrangeTrackView.hh": "7f07cd125d09da2f8072694e049ab6d6e18b25bb81680d52cea38bd9591685e2",
+      "src/orange/StudioCtNav.i.hh": "0882d296ba98133afecc7a4d899d7982a6d414f12b748820635b6169b093104a",
+      "src/orange/detail/UniverseInserter.cc": "816996b1b1ce020be875b46641bcba308e156b86f7d87411cdd00a9d425c18a5"
+    }
+  },
+  "physics": {
+    "Celeritas": "0.7.1",
+    "Geant4": "11.4.3",
+    "cuda_runtime": "12.9.79",
+    "precision": "double"
+  },
+  "source": [
+    "anatomy.py",
+    "beam_model.py",
+    "beam_research.py",
+    "beam_research_compare.py",
+    "beam_research_compare_report.py",
+    "beam_research_queue.py",
+    "calibration.py",
+    "compiled_inputs.py",
+    "ct_viewer.py",
+    "dicom_folder.py",
+    "display.py",
+    "dosegrid.py",
+    "engine_start.py",
+    "experiment_plan.py",
+    "experiment_queue.py",
+    "experiment_resources.py",
+    "experiment_reuse.py",
+    "experiment_summary.py",
+    "geometry.py",
+    "influence_api.py",
+    "influence_basis.py",
+    "influence_cache.py",
+    "influence_geometry.py",
+    "influence_input.py",
+    "influence_metrics.py",
+    "influence_regions.py",
+    "influence_screen.py",
+    "influence_verify.py",
+    "influence_weights.py",
+    "lattice_analysis.py",
+    "lattice_analysis_archive.py",
+    "lattice_analysis_stats.py",
+    "lattice_precision.py",
+    "lattice_precision_input.py",
+    "lattice_precision_live.py",
+    "lattice_precision_monitor.py",
+    "lattice_precision_online.py",
+    "lattice_precision_stats.py",
+    "layout_api.py",
+    "layout_design.py",
+    "layout_model.py",
+    "layout_store.py",
+    "layout_surface.py",
+    "longjob.py",
+    "longmeasure.py",
+    "measure.py",
+    "paired.py",
+    "records.py",
+    "rect/nav/density_geometry.py",
+    "rect/nav/overlay.py",
+    "rect/rect_input.py",
+    "rect/rect_input_native.py",
+    "report_data.py",
+    "research_trace.py",
+    "review_data.py",
+    "review_planes.py",
+    "review_regions.py",
+    "rt_aperture.py",
+    "rt_api.py",
+    "rt_delivery.py",
+    "rt_dose.py",
+    "rt_evidence.py",
+    "rt_machine.py",
+    "rt_plan.py",
+    "rt_scope.py",
+    "rt_store.py",
+    "rt_water.py",
+    "rt_water_native.py",
+    "rt_water_profiles.py",
+    "rt_water_report.py",
+    "runtime_backend.py",
+    "scoring.py",
+    "settings.py",
+    "source_receipt.py",
+    "structures.py",
+    "study_job.py",
+    "study_measure.py",
+    "study_profiles.py",
+    "study_regions.py",
+    "study_report.py",
+    "transport.py",
+    "volume_export.py"
+  ],
+  "targets": [
+    "75",
+    "86",
+    "89",
+    "120"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "schema": "lattice-precision-protocol-1",
+  "study": "synthetic-regional-v1",
+  "draws": 3000,
+  "seed": 20261226,
+  "min_effective_segments": 20,
+  "min_positive_segments": 10,
+  "stride_segments": 10,
+  "stable_checks": 3,
+  "max_segments": 120,
+  "max_photons": 110000000,
+  "near_zero_dose": 0.00001,
+  "regions": {
+    "target":    {"agreement_pct": 1.0, "precision_pct": 0.5, "agreement_abs": 1e-7, "precision_abs": 5e-8},
+    "core":      {"agreement_pct": 2.0, "precision_pct": 1.0, "agreement_abs": 2e-7, "precision_abs": 1e-7},
+    "midpoint":  {"agreement_pct": 3.0, "precision_pct": 1.5, "agreement_abs": 3e-7, "precision_abs": 1.5e-7},
+    "shell":     {"agreement_pct": 3.0, "precision_pct": 1.5, "agreement_abs": 3e-7, "precision_abs": 1.5e-7},
+    "peak":      {"agreement_pct": 3.0, "precision_pct": 2.0, "agreement_abs": 3e-7, "precision_abs": 2e-7},
+    "valley":    {"agreement_pct": 5.0, "precision_pct": 3.0, "agreement_abs": 5e-7, "precision_abs": 3e-7},
+    "pvdr":      {"agreement_pct": 5.0, "precision_pct": 3.0},
+    "organ":     {"agreement_pct": 3.0, "precision_pct": 1.5, "agreement_abs": 3e-7, "precision_abs": 1.5e-7},
+    "interface": {"agreement_pct": 5.0, "precision_pct": 2.5, "agreement_abs": 5e-7, "precision_abs": 2.5e-7}
+  }
+}

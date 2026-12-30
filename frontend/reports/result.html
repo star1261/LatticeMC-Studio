@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>晶格放疗研究 · 三维剂量</title>
+<style>@@CSS@@</style>
+</head>
+<body>
+<header>
+<div class="wide">
+  <nav><strong><i aria-hidden="true"></i> 晶格放疗研究</strong>
+  <span id="scope"></span>
+  <button type="button" id="save">导出局部读数</button></nav>
+  <div class="heading"><div><h1 id="title"></h1><p id="caption"></p></div><div class="mark">仅限本机研究<br>未作临床标定</div></div>
+</div>
+</header>
+<main class="wide">
+<div id="failure" role="alert" hidden></div>
+<div class="metrics" id="metrics"></div>
+<details id="precisionReview" hidden>
+<summary>局部统计精度复核</summary>
+<p class="dim">按各位置的相对标准误统计。核心目标为 1%，两层球壳与近邻中点为 2%。未定位置不计入达到目标的数量。这项复核独立于提前停止条件，不能证明剂量准确。</p>
+<div id="precisionRows"></div>
+</details>
+<p id="accumulation" class="callout" hidden></p>
+<div id="quality" hidden><span id="statNote"></span> <button id="extreme" type="button" hidden></button></div>
+<section id="visual">
+  <div class="bar"><h2 id="maptitle">三维切片</h2><span id="basis" class="dim"></span></div>
+  <div class="controls">
+    <div><label>切面</label><div class="buttons" id="axes"><button data-plane="xy">轴位</button><button data-plane="xz">冠状</button><button data-plane="yz">矢状</button></div></div>
+    <div><label for="site">定位到</label><select id="site" aria-label="定位到晶格取样位置"></select></div>
+    <div id="doseModeBox"><label for="doseMode">剂量底图</label><select id="doseMode"><option value="ct">CT 叠加</option><option value="pure">纯剂量</option><option value="zeros">靶内零值核对</option></select></div>
+    <div><label for="third">辅助图</label><select id="third"><option value="diff">GPU − CPU</option><option value="ct">影像灰度</option><option value="mat">组织材料</option><option value="blank">GPU 纯剂量图</option></select></div>
+    <div><label for="pitch">剂量显示</label><select id="pitch"><option value="1">原始 1 毫米</option><option value="3" selected>面内 3 × 3</option><option value="5">面内 5 × 5</option></select></div>
+    <div class="range"><label for="mix">叠加强度 <output id="percent"></output></label><input id="mix" type="range" min="0" max="100" value="84" step="1"></div>
+  </div>
+  <div class="depth"><button id="prev" aria-label="向前一层">−</button><input type="range" id="layer" aria-label="切片位置" min="0" max="299" step="1"><button id="next" aria-label="向后一层">+</button><output id="coord"></output></div>
+  <div id="panels" class="panels"></div>
+  <p id="zeroInfo" class="dim" aria-live="polite" hidden></p>
+  <div id="legend" class="bar">
+    <div class="annotation"><label for="outline"><input type="checkbox" id="outline" checked> 显示轮廓</label><span id="gtvLegend"><i class="ring cyan"></i>肿瘤</span><span><i class="ring amber"></i>核心球</span><span><i class="ring white"></i>中点球</span></div>
+    <span class="dim" id="direction"></span>
+  </div>
+  <div id="readout"></div>
+  <div class="bar"><p id="hint" class="dim"></p><button id="reset">回到选定位置</button></div>
+  <p class="dim" id="legendNote"></p>
+  <div class="plot">
+    <div class="bar"><h3 id="traceTitle"></h3><div id="keys"></div></div>
+    <canvas id="trace" width="1200" height="240" aria-label="横向逐格剂量折线"></canvas>
+    <button id="lineCsv">下载当前剖面</button>
+  </div>
+</section>
+<section id="statistics" hidden>
+  <div class="bar"><h2>抽样波动有多大</h2><span id="pairing"></span></div>
+  <p id="batchNote"></p>
+  <div class="scroll"><table id="blockTable"><thead></thead><tbody></tbody></table></div>
+  <p class="dim" id="uncertainty"></p>
+  <div class="plot" id="trend">
+    <div class="bar"><h3>增加光子后的累计均值</h3>
+      <label>查看 <select id="trendKind"></select></label>
+    </div>
+    <canvas id="trendChart" width="1150" height="215" aria-label="累计能量按已完成光子数归一化"></canvas>
+    <div class="depth"><label for="cumulative">算到第几批</label><input type="range" min="1" max="2" step="1" id="cumulative"><output id="batchIndex"></output></div>
+    <div id="batchValue" aria-live="polite"></div>
+    <p class="dim">每一步都包含前面所有批次，图上相邻点相互关联。两条曲线接近时，局部位置仍可能有很大差别。</p>
+  </div>
+</section>
+<section id="roiSection" hidden>
+  <div class="bar"><h2>多靶区与器官</h2>
+    <label>计分网格 <select id="roiGrid"><option value="native">原生 CT</option></select></label>
+  </div>
+  <p class="dim" id="roiNote"></p>
+  <div class="scroll"><table id="roiDose"><thead></thead><tbody></tbody></table></div>
+  <div class="plot">
+    <div class="bar"><h3>累积剂量体积直方图</h3>
+      <label>轮廓 <select id="roiSelector"></select></label>
+    </div>
+    <canvas id="roiChart" width="1150" height="230" aria-label="已覆盖体积百分比随剂量的变化"></canvas>
+    <p id="roiReadout" aria-live="polite"></p>
+  </div>
+  <h3>各靶区的原生取样</h3>
+  <div class="scroll"><table id="roiSites"><thead></thead><tbody></tbody></table></div>
+  <p class="dim">按所属靶区分别汇总核心、球壳与近邻中点。均值后为逐批相对标准误。每个靶区至少需要两个球才能形成内部中点。比值的分母为几何中点组均值。</p>
+</section>
+<section id="locations">
+  <div class="bar"><h2>逐个取样位置核对</h2><div class="buttons tabs" id="types"><button>核心</button><button>内壳</button><button>外壳</button><button>近邻中点</button></div></div>
+  <div id="aggregate" class="callout"></div>
+  <div class="scroll"><table id="sites"><thead></thead><tbody></tbody></table></div>
+  <p class="dim" id="tableNote"></p>
+</section>
+<section id="independent" hidden>
+  <div class="bar">
+    <h2>独立剂量网格对照</h2>
+    <label>中心切片
+      <select id="independentAxis"><option value="xy">轴位</option><option value="xz">冠状</option><option value="yz">矢状</option></select>
+    </label>
+  </div>
+  <p id="independentSize"></p>
+  <p id="independentCoverage" class="callout"></p>
+  <div id="independentPlots"></div>
+  <div class="independent-scale"><span>0</span><span class="scale" id="independentRamp"></span><span id="independentMax"></span></div>
+  <p id="independentReadout" aria-live="polite"></p>
+  <div class="scroll"><table id="independentTable"><thead></thead><tbody></tbody></table></div>
+  <p class="dim" id="independentNote"></p>
+  <details><summary>查看计分边界、坐标与文件</summary><p id="independentDetails"></p></details>
+</section>
+<section id="source">
+  <div class="bar"><h2 id="materialsHeading">几何和材料</h2><span id="transportBadge"></span></div>
+  <p id="description"></p>
+  <div class="scroll"><table id="materials"><thead></thead><tbody></tbody></table></div>
+  <p class="dim" id="classification"></p>
+  <details id="densityDetail" hidden><summary>查看各密度分档与材料反应记录</summary>
+    <p class="dim" id="densitySource"></p>
+    <div class="scroll"><table id="densityRows"><thead></thead><tbody></tbody></table></div>
+  </details>
+  <details id="proof"><summary>查看光子输入、输运记录和复核方法</summary>
+  <div id="checks"></div></details>
+</section>
+<footer id="notice"></footer>
+</main>
+<script type="application/json" id="sourceData">@@MEASUREMENT@@</script>
+<script type="application/json" id="slices">@@SECTIONS@@</script>
+<script>@@JS@@</script>
+</body></html>

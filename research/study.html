@@ -1,0 +1,32 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>人体晶格模拟 · 对照总览</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#edf3f5;color:#153749;font:15px/1.65 "Microsoft YaHei UI",sans-serif;font-variant-numeric:tabular-nums}header{background:#103145;color:white;padding:24px 0;border-bottom:4px solid #44b69f}main,header div{width:min(1190px,96%);margin:auto}h1,h2,p{margin:0}h1{font-size:26px}h2{font-size:19px}header p{color:#cce4ec}section{padding:18px 20px;border:1px solid #d5e3e7;border-radius:12px;background:white;margin:14px 0}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;margin:10px 0;white-space:nowrap}th,td{padding:8px 11px;border-bottom:1px solid #dfebed;text-align:right}th{background:#eef5f6}td:first-child,th:first-child{text-align:left}a{color:#056d66;text-underline-offset:3px}small,section p,footer{font-size:14px;color:#486371}.extra{background:#faf6ec}strong{color:#945017}footer{padding-bottom:24px}.note{background:#e7f6f2;padding:10px;margin-top:8px;border-left:4px solid #13837c}summary{cursor:pointer;color:#056d66}nav{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:10px}@media(max-width:660px){section{padding:12px}h1{font-size:21px}th,td{padding:7px}body{font-size:14px}}</style></head>
+<body><header><div><h1>人体晶格放疗模拟 · GPU 与 Geant4 对照</h1><p id="headline"></p></div></header>
+<main>
+<section><h2>整体剂量与局部差异</h2><p>点分组查看逐次结果。相对差按 GPU 除以 CPU 再减一计算，正值表示 GPU 较高。各影像分别汇总。</p>
+<div class="scroll"><table id="main"></table></div>
+<p class="note" id="highlight"></p><p>中位数和第 95 百分位均取各处相对差的绝对值。带浅黄色底的补充布点使用同组的同一份 CT，不增加影像数。不同布点的结果不用于评价治疗效果。</p></section>
+<section><h2>首轮发现的异常位置，换光子后能否重现</h2><div class="scroll"><table id="focus"></table></div><p>首轮在全部位置中挑出绝对相对差最大的一处。复查只汇总后续种子，排除首轮。标准误按同批入射光子配对估计，反映随机波动，不能涵盖系统误差。中点为最近邻球心之间半径 5 毫米的取样球，未搜索真正的剂量最低点。</p></section>
+<section><h2>打开原始对照报告</h2><div class="scroll"><table id="runs"></table></div>
+<details><summary>计算条件与导出文件</summary><p id="conditions"></p><p>以 50 个光子包为一批，每次双端计算逐包核对入射摘要，按每百万光子的微戈瑞归一化。各位置剂量按总沉积能量除以总质量计算。每次换随机种子，按入射光子数合并。详细统计见下表文件。</p>
+<nav><a href="regions.csv">各组剂量与标准误</a><a href="positions.csv">全部局部位置</a><a href="runs.csv">逐次统计</a><a href="technical.csv">物理与程序核验</a></nav></details></section>
+<footer>仅限本机科研使用。计算采用 300 毫米局部体模、五种等效材料、1 毫米计分和 24 个理想共面方向。没有进行扫描仪、加速器或患者治疗计划的临床标定。GPU 使用 Celeritas 及部分移植的电磁算法，初始化和 Geant4 参考计算仍需 CPU。</footer></main>
+<script id="data" type="application/json">@@DATA@@</script>
+<script>
+const d=JSON.parse(document.getElementById('data').textContent),by=id=>document.getElementById(id),fmt=v=>Number.isFinite(v)?v.toFixed(2)+'%':'—',pct=x=>(x>0?'+':'')+fmt(x),count=x=>x.toLocaleString('zh-CN');
+const link=(s,path)=>{const a=document.createElement('a');a.href=path;a.textContent=s;return a};
+function row(id,values,kind=''){const t=by(id).insertRow();t.className=kind;for(const v of values){let c=document.createElement(kind==='head'?'th':'td');t.append(c);if(v instanceof Node)c.append(v);else c.textContent=v}}
+by('headline').textContent=d.images+' 份影像　/　'+d.layouts.length+' 套布点　/　'+d.runs+' 次双端对照　/　每端合计 '+count(d.photons)+' 个入射光子';
+row('main',['分组与球心数','次数','读数','肿瘤均值差','核心组差','中点组差','局部中位数','局部第 95 百分位','最大绝对差'], 'head');
+row('focus',['分组','首轮选中位置','首轮相对差','复查次数','复查相对差','复查标准误'],'head');
+row('runs',['分组','查看三维剂量','种子','每端光子数','肿瘤均值差','最大差异处的相对差'],'head');
+for(const q of d.layouts){
+ const k=q.role==='primary'?'':'extra';
+ row('main',[link(q.tag,q.link),q.jobs,q.samples,...[0,1,4].map(n=>pct(q.changes[n]?.pct)),fmt(q.absolute.median),fmt(q.absolute.p95),fmt(q.absolute.worst)],k);
+ if(q.focus){let f=q.focus;row('focus',[q.tag,f.label,pct(f.first.pct),q.jobs-1,pct(f.later.pct),f.later.pct_se==null?'—':f.later.pct_se.toFixed(2)+' 个百分点'],k)}
+ q.details.forEach((r,i)=>row('runs',[q.tag,link('第 '+(i+1)+' 次','../../results/'+r.id+'/report.html'),r.seed,count(r.photons),pct(r.gtv),pct(r.worst)],k));
+}
+let a=d.layouts.filter(q=>q.role==='primary'),m=a.reduce((x,y)=>x.absolute.worst>y.absolute.worst?x:y);
+by('highlight').textContent='主分析每端 '+count(d.primary_photons)+' 个光子。各组肿瘤均值差的绝对值最大为 '+fmt(Math.max(...a.map(r=>Math.abs(r.changes[0].pct))))+'，最大局部差异在 '+m.tag+' 的'+m.worst.label+'，相对差为 '+pct(m.worst.difference.pct)+'。整体均值接近，局部精度仍需复核。';
+by('conditions').textContent='程序版本 '+d.version+'。'+[...new Set(d.layouts.map(v=>(v.virtual?'虚拟平扫':'常规 CT')+'、'+v.pitch+' 毫米材料网格、'+v.spectrum))].join('。')+'。';
+</script></body></html>

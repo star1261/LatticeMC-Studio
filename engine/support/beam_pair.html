@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>射束对照 · LatticeMC Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#09121b;--panel:#111f2c;--line:#2b3e50;--ink:#ecf4fa;--dim:#9eb4c5;--a:#ffbd70;--b:#4cdeca;--teal:#0c4c4f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Microsoft YaHei UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header,main{width:min(97%,1880px);margin:auto}header,.row,.bar,.controls,.tags,.head,.read,.scrub,nav,footer{display:flex;align-items:center;gap:12px}
+header,.bar,.head,.read,.row,footer{justify-content:space-between}header{padding:20px 0 14px}header strong{font-size:18px;letter-spacing:.2px}
+.mark{width:30px;height:30px;display:inline-grid;place-items:center;color:#0a2224;background:var(--b);font-size:21px;border-radius:8px;font-weight:bold;margin-right:8px}
+h1,h2,p{margin:0}h1{font-size:clamp(20px,1.55vw,30px);letter-spacing:.03em}h2{font-size:16px}small,.tip,footer{font-size:13px;color:var(--dim)}
+.tags{gap:9px;flex-wrap:wrap}.badge,.lock{color:var(--b);border:1px solid #24504f;border-radius:5px;padding:4px 9px;background:#0b272b}
+.bar{padding:8px 0 16px;flex-wrap:wrap}.controls{flex-wrap:wrap}.head{padding:13px 15px;flex-wrap:wrap;gap:4px}
+nav{gap:3px;background:#0b1823;padding:3px;border:1px solid var(--line);border-radius:8px}
+button,select{font:inherit;color:var(--ink);background:#172a3b;border:1px solid #34485c;border-radius:6px;min-height:34px;padding:5px 12px;cursor:pointer}
+button:hover{background:#264254}button:disabled{opacity:.3;cursor:default}nav button{background:transparent;border-color:transparent;color:var(--dim)}
+button[aria-pressed=true]{background:var(--teal);color:#8dffed;border-color:#216565}
+input{accent-color:var(--b);vertical-align:middle}input[type=range]{width:106px}label{white-space:nowrap}
+.grid{display:grid;grid-template-columns:1fr 1fr minmax(274px,21%);gap:12px;align-items:stretch}
+article,aside,details,.scrub{min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+article{display:flex;flex-direction:column}.stage{background:#03080f;flex:1;display:grid;position:relative;place-items:center;min-height:300px}
+canvas.map{width:100%;height:min(60vh,38vw);min-height:300px;display:block;cursor:crosshair}
+.a{color:var(--a)}.b{color:var(--b)}.dot{display:inline-block;border-radius:50%;width:8px;height:8px;background:currentColor;margin-right:7px}
+.key{display:inline-block;min-width:24px;text-align:center;font-weight:700;border:1px solid;border-radius:5px;margin-right:8px}
+.read{padding:11px 15px;gap:4px;color:var(--dim);flex-wrap:wrap}.read b{color:var(--ink);font:600 16px Consolas,monospace}
+aside{padding:17px;display:flex;flex-direction:column;gap:12px}aside .row{gap:6px}hr{width:100%;margin:0;border:none;border-top:1px solid var(--line)}
+#profile{width:100%;display:block;height:clamp(126px,17vh,220px)}.ratio{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ratio>div{padding:10px;background:#0c1924;border-radius:8px}
+.ratio b{display:block;font-size:clamp(22px,1.85vw,35px)}.ratio small{font-size:12px}
+table{width:100%;border-collapse:collapse}td,th{padding:7px 0;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th{color:var(--dim);font-weight:500}
+td:first-child,th:first-child{text-align:left}tbody tr:last-child td{border-bottom:0}.muted{color:var(--dim)}
+.scrub{padding:12px 16px;margin:12px 0;flex-wrap:wrap}.scrub input{width:auto;flex:1;min-width:130px}.scrub button{font-size:20px;min-width:36px;padding:0 6px}
+#layer{min-width:100px}.ramp{width:clamp(120px,15vw,265px);height:10px;border-radius:6px;background:linear-gradient(90deg,#193468,#1bbeb6,#ffdf65,#ed5639)}
+details{padding:14px 18px;margin:10px 0}summary{cursor:pointer;color:var(--ink);font-weight:600}.tables{display:grid;grid-template-columns:1fr 1fr;gap:36px;margin:15px 0}.tables>div{overflow:auto}
+footer{padding:5px 0 20px;flex-wrap:wrap}.issue{color:#ffbc79;margin:8px 0}output{font:14px Consolas,monospace}
+@media(max-width:1150px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}aside{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;align-items:center}aside hr{display:none}canvas.map{height:44vw}}
+@media(max-width:750px){.grid,.tables,aside{grid-template-columns:1fr}header,.head{align-items:flex-start;flex-direction:column}canvas.map{height:74vw}.scrub .tags{width:100%}aside{display:flex;align-items:stretch}}
+</style></head><body>
+<header><div class="tags"><strong><span class="mark">L</span>LatticeMC</strong><span class="muted">/　射束对照</span></div><div class="tags" id="meta"></div></header>
+<main>
+<div class="row" style="margin:5px 0 12px;flex-wrap:wrap"><h1>共面与非共面照射的剂量分布</h1>
+<div class="tags"><span class="lock">共用色标</span><small>µGy / 百万入射光子</small></div></div>
+<div class="bar">
+<nav id="axes" aria-label="切换断面"><button data-axis="xy" aria-pressed="true">横断面</button><button data-axis="xz" aria-pressed="false">冠状面</button><button data-axis="yz" aria-pressed="false">矢状面</button></nav>
+<div class="controls">
+<select id="scale" aria-label="剂量色标"><option value="sqrt">平方根色标</option><option value="linear">线性色标</option></select>
+<label>隐藏低于 <input id="cut" type="range" value="0" min="0" max="60" step="1"><output id="cutText">0%</output></label>
+<label>剂量叠加 <input id="opacity" type="range" value="93" min="0" max="100"></label>
+<label><input type="checkbox" id="roi" checked> 靶区</label>
+<label><input type="checkbox" id="iso"> 等剂量线</label>
+<label><input type="checkbox" id="probe"> 取样线</label>
+<button id="reset">复位</button>
+</div></div>
+<div id="tradeoffs" style="margin:0 0 13px;padding:8px 13px;border-left:3px solid var(--a);background:#27262a;color:#f7d6ab;border-radius:4px"></div>
+<div class="grid">
+<article><div class="head"><h2><span class="key a">A</span>原方案 · XZ 共面 24 方向</h2><small id="countA"></small></div>
+<div class="stage"><canvas class="map" id="old" aria-label="原方案剂量"></canvas></div><div class="read"><span id="indexA"></span><b id="valueA"></b></div></article>
+<article><div class="head"><h2><span class="key b">B</span><span id="arc"></span></h2><small id="countB"></small></div>
+<div class="stage"><canvas class="map" id="new" aria-label="连续射束剂量"></canvas></div><div class="read"><span id="indexB"></span><b id="valueB"></b></div></article>
+<aside>
+<div><div class="row"><h2>周边条带对比</h2><small id="which"></small></div>
+<p class="tip" id="sampleInfo" style="margin:7px 0 12px"></p>
+<div class="ratio"><div><small><i class="dot a"></i>原方案</small><b class="a" id="ratioA"></b></div><div><small><i class="dot b"></i>连续采样</small><b class="b" id="ratioB"></b></div></div></div>
+<div><table><thead><tr><th>剂量中位数</th><th class="a">A</th><th class="b">B</th></tr></thead><tbody id="bands"></tbody></table>
+<p class="tip" style="margin-top:6px">上方倍数为原亮带位置与带间的比值。接近 1 表示这两组位置的差异较小。</p></div>
+<hr>
+<div><div class="row"><h2>沿前后方向的剂量</h2><small>中位数</small></div>
+<canvas id="profile" aria-label="左右两侧同一取样区沿前后方向的剂量剖面"></canvas>
+<div class="row"><small>前</small><small>距离 CT 中心 · mm</small><small>后</small></div></div>
+<div><hr><div class="row" style="margin-top:10px"><h2>相邻层核对</h2><small>亮带 / 带间</small></div><table><tbody id="layers"></tbody></table></div>
+</aside></div>
+<div class="scrub"><button id="back" aria-label="上一层">−</button><input id="offset" aria-label="相邻切层" type="range" min="-2" max="2" value="0"><button id="next" aria-label="下一层">+</button><b id="layer"></b>
+<div class="tags"><output id="floor"></output><div class="ramp"></div><output id="ceiling"></output></div>
+<small>滚轮切层 · 移动鼠标同步读数</small></div>
+<p id="notice" class="issue" role="alert"></p>
+<details id="more"><summary>查看球内、谷区、靶区与器官的剂量变化</summary>
+<div class="tables"><div><h2>区域均值 · µGy / 百万入射光子</h2><table><thead><tr><th>区域</th><th class="a">A</th><th class="b">B</th><th>B 相对 A</th></tr></thead><tbody id="rois"></tbody></table></div>
+<div><h2>26 mm 近邻球对 · 连线峰谷比中位数</h2><table><thead><tr><th>方向</th><th>球对</th><th class="a">A</th><th class="b">B</th></tr></thead><tbody id="pvdr"></tbody></table>
+<p class="tip" style="margin:12px 0">连线谷值取两球之间采样点的最小剂量，受样本量和选点影响。近邻中点并集按固定几何区域统计。条带比值单独用于检查周边分布。</p>
+<p class="tip" id="sourceInfo"></p></div></div>
+<p class="tip">两组共享原生 CT、球位、能谱、束径、计分网格与追踪方式。显示设置只改变颜色。等剂量线为共同最大值的 20%、50%、80%。保留各断面的中心层和前后各两层，未对原始剂量降噪。仅供科研，不能用于临床决策。</p>
+</details>
+<footer><span>本机只读预览 · 两组光子数不同，低剂量区噪声不同。理想圆束未做治疗机标定。</span><span>含本地 CT 切片，请勿外传</span></footer>
+</main>
+<script id="source" type="application/json">@@RESULT@@</script>
+<script>@@OVERLAY@@</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),D=JSON.parse($('source').textContent);
+const [A,B]=D.series,planes={xy:[0,1,2],xz:[0,2,1],yz:[1,2,0]};
+const fmt=v=>v==null?'—':v.toFixed(5),ratio=v=>v==null?'—':v.toFixed(2)+'×';
+const put=(id,v)=>{$(id).textContent=v};
+const row=(id,vals)=>{const tr=$(id).insertRow();for(const v of vals)tr.insertCell().textContent=v;return tr};
+const active=new Map();
+let axis='xy',offset=0,frame=null,seq=0,screen=null;
+const aColor='#ffbd70',bColor='#4cdeca';
+function header(){
+ put('meta',D.points+' 个球　 ·　 '+D.shape.join(' × ')+'　 ·　 '+D.step.map(x=>+x.toFixed(4)).join(' × ')+' mm');
+ put('countA',A.photons.toLocaleString('en-US')+' 光子');put('countB',B.photons.toLocaleString('en-US')+' 光子');
+ const arc=B.arcs[0];
+ put('arc',B.arcs.length===1?'连续采样 · '+arc[0]+' '+(arc[3]===-arc[4]?'±'+arc[4]:arc[3]+' ~ '+arc[4])+'°':B.arcs.length+' 条连续弧');
+ put('sourceInfo',B.arcs.map(r=>r[0]+' 平面，起始 '+r[1]+'°，转角 '+r[2]+'°，仰角 '+r[3]+'° 至 '+r[4]+'°，权重 '+r[5]).join('。'));
+ const important=[];
+ A.roi.forEach(([name,v,err,cov],i)=>{
+   const u=B.roi[i][1];
+   const change=v&&u!=null?u/v-1:null;
+   const delta=change==null?'—':(change>0?'+':'')+(change*100).toFixed(1)+'%';
+   const label=({Bladder:'膀胱',Rectum:'直肠',BowelBag:'肠袋',Femur_L:'左股骨',Femur_R:'右股骨',SpinalCanal:'椎管',Body:'体表内',Bowel:'肠道'})[name]??name;
+   const tr=row('rois',[label+(cov!=null&&cov<1?'（局部）':''),fmt(v),fmt(u),delta]);
+   if(change>0)tr.lastChild.style.color=aColor;
+   if(i===0||name==='核心并集'||change>0)important.push(label+' '+delta);
+ });
+ put('tradeoffs','相同入射光子数归一化后，B 相对 A 的区域均值变化　'+important.join('　·　')+'　　仅用于比较射束分布');
+ A.pvdr.forEach(([n,p],i)=>row('pvdr',[['左右 X','前后 Y','头足 Z'][i],n,fmt(p),fmt(B.pvdr[i][1])]));
+ put('sampleInfo','距 CT 中心左右各 '+D.strip.join('–')+' mm，比较 '+D.stats[2].on.length+' 排球心和相邻排中线。');
+}
+async function unpack(key,w,h){
+ if(active.has(key))return active.get(key);
+ const packed=Uint8Array.from(atob(D.planes[key]),c=>c.charCodeAt(0));
+ const raw=await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer();
+ const n=w*h;
+ if(raw.byteLength!==13*n)throw Error('预览数据长度不符');
+ const f={w,h,hu:new Float32Array(raw,0,n),fields:[new Float32Array(raw,4*n,n),new Float32Array(raw,8*n,n)],mask:new Uint8Array(raw,12*n)};
+ active.set(key,f);return f;
+}
+function prepare(el){
+ const rect=el.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);
+ el.width=Math.round(rect.width*dpr);el.height=Math.round(rect.height*dpr);
+ const g=el.getContext('2d');g.scale(dpr,dpr);return [g,rect.width,rect.height];
+}
+const palette=[[25,52,104],[27,190,182],[255,223,101],[237,86,57]];
+function render(c,id){
+ const {hu,fields,mask,w,h}=frame,F=fields[id],low=+$('cut').value/100,opacity=+$('opacity').value/100;
+ const sqrt=$('scale').value==='sqrt',layer=document.createElement('canvas');
+ layer.width=w;layer.height=h;const t=layer.getContext('2d'),im=t.createImageData(w,h),rgb=im.data;
+ for(let k=0;k<F.length;k++){
+   const q=F[k]/D.max,gray=Math.max(0,Math.min(255,(hu[k]/2000+.5)*255)),i=k*4;
+   if(q<low||!opacity){rgb[i]=rgb[i+1]=rgb[i+2]=gray}
+   else{
+     const d=(q-low)/(1-low),u=3*(sqrt?Math.sqrt(d):d),n=Math.min(2,Math.floor(u));
+     const a=opacity*(.23+.77*Math.min(1,3*Math.sqrt(q)));
+     for(let j=0;j<3;j++)rgb[i+j]=gray+a*(palette[n][j]+(palette[n+1][j]-palette[n][j])*(u-n)-gray);
+   }
+   rgb[i+3]=255;
+ }
+ t.putImageData(im,0,0);
+ const [g,W,H]=prepare(c),[x,y]=planes[axis],s=Math.min(W/(w*D.step[x]),H/(h*D.step[y]));
+ const dx=s*D.step[x],dy=s*D.step[y],l=(W-w*dx)/2,top=(H-h*dy)/2;
+ screen={l,top,dx,dy};
+ g.drawImage(layer,l,top,w*dx,h*dy);
+ function outline(arr,v,color){
+    const p=new Path2D();doseIsoline(arr,Array.from({length:w},(_,i)=>l+(i+.5)*dx),Array.from({length:h},(_,j)=>top+(j+.5)*dy),v,p);
+    g.lineWidth=1.25;g.strokeStyle=color;g.stroke(p);
+ }
+ if($('iso').checked)[.2,.5,.8].forEach((v,j)=>outline(F,v*D.max,['#85dcff','#fff383','#fff'][j]));
+ if($('roi').checked)outline(mask,.5,'#65ffb7');
+ if(axis==='xy'&&$('probe').checked){
+   const p=D.stats[2+offset];g.lineWidth=2;
+   for(const [rows,col] of [[p.on,'#ffdf80'],[p.off,'#eefaff']]){
+     g.strokeStyle=col;
+     for(const v of rows)for(const sign of [-1,1]){
+       const yy=H/2+v*s;g.beginPath();g.moveTo(W/2+sign*s*D.strip[0],yy);g.lineTo(W/2+sign*s*D.strip[1],yy);g.stroke();
+     }
+   }
+ }
+ g.font='bold 12px system-ui';g.textAlign='center';g.fillStyle='#d8e7f3';
+ g.fillText(x===0?'R':'A',13,H/2);g.fillText(x===0?'L':'P',W-13,H/2);
+ g.fillText(axis==='xy'?'A':'S',W/2,19);g.fillText(axis==='xy'?'P':'I',W/2,H-12);
+}
+function chart(){
+ const layer=axis==='xy'?offset:0,p=D.stats[2+layer],q=p.samples;
+ put('which','横断面 '+(D.anchor[2]+1+layer)+' 层');
+ put('ratioA',ratio(q[0].ratio));put('ratioB',ratio(q[1].ratio));
+ $('bands').replaceChildren();$('layers').replaceChildren();
+ row('bands',['亮带位置',...q.map(a=>fmt(a.on))]);row('bands',['带间位置',...q.map(a=>fmt(a.off))]);
+ D.stats.forEach((r,i)=>{
+   const tr=row('layers',[D.anchor[2]+i-1+' 层',...r.samples.map(v=>ratio(v.ratio))]);
+   tr.style.color=i===2+layer?'#e8fbff':'#98afc2';
+   if(i===2+layer)tr.style.background='#1b3747';
+ });
+ const [g,W,H]=prepare($('profile')),max=Math.max(...q.flatMap(v=>v.line))||1;
+ const X=i=>42+i*(W-54)/(p.axis.length-1),Y=v=>H-25-v/max*(H-38);
+ g.font='11px Consolas';g.strokeStyle='#2c4053';g.fillStyle='#a9bed1';g.textAlign='right';
+ for(let i=0;i<=3;i++){
+   const v=i/3*max;g.fillText(v.toFixed(3),37,Y(v)+4);g.beginPath();g.moveTo(X(0),Y(v));g.lineTo(W-12,Y(v));g.stroke();
+ }
+ g.textAlign='center';for(let i=0;i<=4;i++){
+   const j=Math.round(i*(p.axis.length-1)/4);g.fillText(Math.round(p.axis[j]),X(j),H-6);
+ }
+ q.forEach((v,j)=>{g.beginPath();g.strokeStyle=j?bColor:aColor;g.lineWidth=1.8;
+ v.line.forEach((d,i)=>g.lineTo(X(i),Y(d)));g.stroke()});
+}
+function read(x,y){
+ if(!frame)return;
+ const [i,j,k]=planes[axis],ix=D.anchor.slice();ix[i]=x;ix[j]=axis==='xy'?y:frame.h-1-y;ix[k]+=offset;
+ if(x<0||x>=frame.w||y<0||y>=frame.h)return;
+ for(const [t,v] of ['A','B'].entries()){
+   put('index'+v,'体素 '+ix.map(n=>n+1).join(' · '));
+   put('value'+v,frame.fields[t][y*frame.w+x].toFixed(6));
+ }
+}
+function paint(){
+ if(!frame)return;
+ render($('old'),0);render($('new'),1);chart();
+ put('cutText',$('cut').value+'%');put('floor',fmt(D.max*(+$('cut').value)/100));put('ceiling',fmt(D.max));
+ const [x,y]=planes[axis];read(D.anchor[x],axis==='xy'?D.anchor[y]:frame.h-1-D.anchor[y]);
+}
+async function show(){
+ const ticket=++seq,[x,y,k]=planes[axis];
+ frame=null;
+ try{
+   const result=await unpack(axis+offset,D.shape[x],D.shape[y]);if(seq!==ticket)return;
+   frame=result;$('offset').value=offset;
+   $('back').disabled=offset===-2;$('next').disabled=offset===2;$('probe').disabled=axis!=='xy';
+   put('layer','第 '+(D.anchor[k]+1+offset)+' / '+D.shape[k]+' 层');
+   for(const b of $('axes').children)b.setAttribute('aria-pressed',b.dataset.axis===axis);
+   paint();document.body.dataset.shown=axis+offset;
+ }catch(e){put('notice','载入失败，请用新版 Edge 或 Chrome 打开。'+e.message)}
+}
+function move(v){offset=Math.max(-2,Math.min(2,v));show()}
+$('axes').onclick=e=>{if(e.target.dataset.axis){axis=e.target.dataset.axis;move(0)}};
+for(const key of ['scale','cut','opacity','roi','iso','probe'])$(key).oninput=paint;
+$('offset').oninput=e=>move(+e.target.value);$('back').onclick=()=>move(offset-1);$('next').onclick=()=>move(offset+1);
+for(const c of document.querySelectorAll('.map')){
+ c.addEventListener('wheel',e=>{if(e.ctrlKey)return;e.preventDefault();move(offset+Math.sign(e.deltaY))},{passive:false});
+ c.onpointermove=e=>{if(!screen)return;const {l,top,dx,dy}=screen;read(Math.floor((e.offsetX-l)/dx),Math.floor((e.offsetY-top)/dy))};
+}
+$('reset').onclick=()=>{axis='xy';$('scale').value='sqrt';$('cut').value=0;$('opacity').value=93;$('roi').checked=true;$('iso').checked=$('probe').checked=false;move(0)};
+window.onresize=paint;
+header();show();
+</script></body></html>

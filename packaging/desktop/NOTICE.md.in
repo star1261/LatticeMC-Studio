@@ -1,0 +1,7 @@
+@COMMON_NOTICE@
+
+## Windows / WSL 2 · @RELEASE@
+
+[桌面运行库](THIRD_PARTY.md) · [CLHEP 对应源码与重新链接](licenses/CLHEP.md)
+
+安装目录的 `ThirdParty/` 提供配套源码、重建工具和组件声明。物理数据清单见 `Physics/SOURCES.json`。

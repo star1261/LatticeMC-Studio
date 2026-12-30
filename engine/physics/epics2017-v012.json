@@ -1,0 +1,177 @@
+{
+  "celeritas": "0.7.1",
+  "cuda_parse_only": {
+    "architecture": "sm_120",
+    "sources": [
+      "src/gamma_action.cu",
+      "src/post_queue.cu"
+    ]
+  },
+  "em_data": "G4EMLOW 8.8 (verified subset)",
+  "format": "studio-epics2017-host-v1",
+  "geant4": "11.4.3",
+  "model_checks": {
+    "ct": {
+      "K_shell_eV": [
+        {
+          "Z": 20,
+          "native": 4015.0,
+          "studio": 4041.0
+        },
+        {
+          "Z": 19,
+          "native": 3583.3,
+          "studio": 3610.0
+        },
+        {
+          "Z": 18,
+          "native": 3177.6,
+          "studio": 3206.3
+        },
+        {
+          "Z": 17,
+          "native": 2804.9,
+          "studio": 2829.0
+        },
+        {
+          "Z": 16,
+          "native": 2455.9,
+          "studio": 2476.0
+        },
+        {
+          "Z": 15,
+          "native": 2130.4,
+          "studio": 2148.0
+        },
+        {
+          "Z": 12,
+          "native": 1294.5,
+          "studio": 1308.0
+        },
+        {
+          "Z": 11,
+          "native": 1064.0,
+          "studio": 1075.0
+        },
+        {
+          "Z": 8,
+          "native": 537.28,
+          "studio": 538.0
+        },
+        {
+          "Z": 7,
+          "native": 404.85,
+          "studio": 403.0
+        },
+        {
+          "Z": 6,
+          "native": 291.01,
+          "studio": 288.0
+        },
+        {
+          "Z": 1,
+          "native": 13.61,
+          "studio": 13.6
+        }
+      ],
+      "bone_Ca_given_photoelectric": [
+        {
+          "geant4": 0.2041861171,
+          "keV": 4.028,
+          "native": 0.69142897471,
+          "studio": 0.2041861171
+        },
+        {
+          "geant4": 0.79339063057,
+          "keV": 60.0,
+          "native": 0.79540764568,
+          "studio": 0.79339063057
+        },
+        {
+          "geant4": 0.81309091281,
+          "keV": 6000.0,
+          "native": 0.81292062438,
+          "studio": 0.81309091281
+        }
+      ],
+      "elements": 12,
+      "incompatible_source_rejected": true,
+      "jumps": 58,
+      "library_sha256": {
+        "libceleritas.so": "3e190c2d01b8d4ba1a6658970c2c91f496acfc3eef03d37f6c0a746f15d22c48",
+        "libcorecel.so": "f8e833583a510b90d727c3bde865324e06e9bc8db16030c7433ff4da5848fab0",
+        "libgeocel.so": "3727a4d233cbed251aab3ad72f8386d82c16b9ef0968074bec20da610cc4250d",
+        "liborange.so": "1b613919d316ffcb2e18a04859e49f05450defb32f6dafeaf240a5a81f7b8cda"
+      },
+      "max_atom_tv": 1.4441911751e-16,
+      "max_relative_error": 1.4654943925e-14,
+      "max_sampled_shell_remainder": 0.00098793809499,
+      "max_shell_relative_error": 4.4408920985e-16,
+      "max_xs_relative_log_grid": 1.3322676296e-15,
+      "samples": 27310,
+      "shell_samples": 28401,
+      "shells": 67
+    },
+    "water": {
+      "K_shell_eV": [
+        {
+          "Z": 18,
+          "native": 3177.6,
+          "studio": 3206.3
+        },
+        {
+          "Z": 8,
+          "native": 537.28,
+          "studio": 538.0
+        },
+        {
+          "Z": 7,
+          "native": 404.85,
+          "studio": 403.0
+        },
+        {
+          "Z": 6,
+          "native": 291.01,
+          "studio": 288.0
+        },
+        {
+          "Z": 1,
+          "native": 13.61,
+          "studio": 13.6
+        }
+      ],
+      "elements": 5,
+      "incompatible_source_rejected": true,
+      "jumps": 16,
+      "library_sha256": {
+        "libceleritas.so": "dc186bc8ec91b52f47f59be428290644b48d437adf33d12988b9224316422090",
+        "libcorecel.so": "31c5f090bcba9168c2f1b1eb16c54472e27213ad779007dfcc2edda6612c4b10",
+        "libgeocel.so": "3199c6ebcac0afb6b822e0160feab7b12a2531cb594402e84cba6f6b57303285",
+        "liborange.so": "0ba4c21a44c5627db6ed7845358d0b049090b9bc59c6e31e75af771ef933ba34"
+      },
+      "max_atom_tv": 1.2491025467e-16,
+      "max_relative_error": 1.4654943925e-14,
+      "max_sampled_shell_remainder": 0.00098793809499,
+      "max_shell_relative_error": 2.2204460493e-16,
+      "max_xs_relative_log_grid": 1.2212453271e-15,
+      "samples": 8618,
+      "shell_samples": 8868,
+      "shells": 20
+    }
+  },
+  "source_sha256": {
+    "CMakeLists.txt": "9d5c2b9b73fb7cdc94663f49aa88228e118520aebe5372ee33ea169b33081320",
+    "physics/Epics2017.cc": "cdf66cd0eb263bbed99c320cb541031b319119d078b50e79d159ab7fba103c82",
+    "physics/Epics2017.hh": "a8c395e527b063730ffaccae76cd04457a3539fa756a6163eb5f5449575d1c71",
+    "physics/check_epics2017.cc": "f931486061dc9319f0e9bd5e3942ca3b2baad3834ba460bd6e4b547c07322ba8",
+    "rect/nav/StudioCt.cmake": "c9f9770d341f5ef5069c8046e8f7c4fc68edb7e5d7d75e7d180268e3c1135701",
+    "src/GeneralGamma.cc": "cf9e5b86ad705a943a5fba5f451ee6c8eee30ddde2d898b130d0f6d703b98c33",
+    "src/StudioMedia.hh": "e3ec3b347c0cb7d121465c33539e3b9a22b2a14f393d0d8e862289abac663be0",
+    "src/WaterPhantom.hh": "c2e05a0a93d24dbb7e69d03c96553fe232dbbb78768e4c4ef724a50358763148",
+    "src/device_loop.cu": "07a4391313512be98c30d3bd32a8a39737116dacebc47b87e4dd1bffb1229c1b",
+    "src/gamma_action.cu": "a99eea5f98103f8a95818855ee2563c38164a268920e9948082b885deb8927f8",
+    "src/main.cc": "316549a9671e607312f2285afe5cedf5f90c8115052508f7bcb10dc1165d5734",
+    "src/post_queue.cu": "c2af6ee38eb6173418a89b6b68bf61756897abf5ffc48f2d64b239b427c1ee74"
+  },
+  "studio": "0.12.0"
+}

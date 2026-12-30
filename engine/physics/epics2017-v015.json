@@ -1,0 +1,195 @@
+{
+  "celeritas": "0.7.1",
+  "cuda_parse_only": {
+    "architecture": "sm_120",
+    "sources": [
+      "src/gamma_action.cu",
+      "src/post_queue.cu"
+    ]
+  },
+  "em_data": "G4EMLOW 8.8 (verified subset)",
+  "format": "studio-epics2017-host-v1",
+  "geant4": "11.4.3",
+  "model_checks": {
+    "ct": {
+      "K_shell_eV": [
+        {
+          "Z": 20,
+          "native": 4015.0,
+          "studio": 4041.0
+        },
+        {
+          "Z": 19,
+          "native": 3583.3,
+          "studio": 3610.0
+        },
+        {
+          "Z": 18,
+          "native": 3177.6,
+          "studio": 3206.3
+        },
+        {
+          "Z": 17,
+          "native": 2804.9,
+          "studio": 2829.0
+        },
+        {
+          "Z": 16,
+          "native": 2455.9,
+          "studio": 2476.0
+        },
+        {
+          "Z": 15,
+          "native": 2130.4,
+          "studio": 2148.0
+        },
+        {
+          "Z": 12,
+          "native": 1294.5,
+          "studio": 1308.0
+        },
+        {
+          "Z": 11,
+          "native": 1064.0,
+          "studio": 1075.0
+        },
+        {
+          "Z": 8,
+          "native": 537.28,
+          "studio": 538.0
+        },
+        {
+          "Z": 7,
+          "native": 404.85,
+          "studio": 403.0
+        },
+        {
+          "Z": 6,
+          "native": 291.01,
+          "studio": 288.0
+        },
+        {
+          "Z": 1,
+          "native": 13.61,
+          "studio": 13.6
+        }
+      ],
+      "bone_Ca_given_photoelectric": [
+        {
+          "geant4": 0.2041861171,
+          "keV": 4.028,
+          "native": 0.69142897471,
+          "studio": 0.2041861171
+        },
+        {
+          "geant4": 0.79339063057,
+          "keV": 60.0,
+          "native": 0.79540764568,
+          "studio": 0.79339063057
+        },
+        {
+          "geant4": 0.81309091281,
+          "keV": 6000.0,
+          "native": 0.81292062438,
+          "studio": 0.81309091281
+        }
+      ],
+      "elements": 12,
+      "incompatible_source_rejected": true,
+      "jumps": 58,
+      "library_sha256": {
+        "libceleritas.so": "c87a3a5fe90a0c9702859e66765d3cb8d07de512559c36d128c65342d2ef762c",
+        "libcorecel.so": "f8e833583a510b90d727c3bde865324e06e9bc8db16030c7433ff4da5848fab0",
+        "libgeocel.so": "3727a4d233cbed251aab3ad72f8386d82c16b9ef0968074bec20da610cc4250d",
+        "liborange.so": "cbcbd822b54e9cce68bde837fc7dafd4af8c5fcf201d3ab523291daee3923818"
+      },
+      "max_atom_tv": 1.4441911751e-16,
+      "max_relative_error": 1.4654943925e-14,
+      "max_sampled_shell_remainder": 0.00098793809499,
+      "max_shell_relative_error": 4.4408920985e-16,
+      "max_xs_relative_log_grid": 1.3322676296e-15,
+      "samples": 27310,
+      "shell_samples": 28401,
+      "shells": 67
+    },
+    "water": {
+      "K_shell_eV": [
+        {
+          "Z": 18,
+          "native": 3177.6,
+          "studio": 3206.3
+        },
+        {
+          "Z": 8,
+          "native": 537.28,
+          "studio": 538.0
+        },
+        {
+          "Z": 7,
+          "native": 404.85,
+          "studio": 403.0
+        },
+        {
+          "Z": 6,
+          "native": 291.01,
+          "studio": 288.0
+        },
+        {
+          "Z": 1,
+          "native": 13.61,
+          "studio": 13.6
+        }
+      ],
+      "elements": 5,
+      "incompatible_source_rejected": true,
+      "jumps": 16,
+      "library_sha256": {
+        "libceleritas.so": "dc186bc8ec91b52f47f59be428290644b48d437adf33d12988b9224316422090",
+        "libcorecel.so": "31c5f090bcba9168c2f1b1eb16c54472e27213ad779007dfcc2edda6612c4b10",
+        "libgeocel.so": "3199c6ebcac0afb6b822e0160feab7b12a2531cb594402e84cba6f6b57303285",
+        "liborange.so": "0ba4c21a44c5627db6ed7845358d0b049090b9bc59c6e31e75af771ef933ba34"
+      },
+      "max_atom_tv": 1.2491025467e-16,
+      "max_relative_error": 1.4654943925e-14,
+      "max_sampled_shell_remainder": 0.00098793809499,
+      "max_shell_relative_error": 2.2204460493e-16,
+      "max_xs_relative_log_grid": 1.2212453271e-15,
+      "samples": 8618,
+      "shell_samples": 8868,
+      "shells": 20
+    }
+  },
+  "source_sha256": {
+    "CMakeLists.txt": "1550ffaaa29edbf3a4ad6e9487d6975967c288de7c44026f9264def9d1247be0",
+    "physics/Epics2017.cc": "cdf66cd0eb263bbed99c320cb541031b319119d078b50e79d159ab7fba103c82",
+    "physics/Epics2017.hh": "a8c395e527b063730ffaccae76cd04457a3539fa756a6163eb5f5449575d1c71",
+    "physics/check_epics2017.cc": "f931486061dc9319f0e9bd5e3942ca3b2baad3834ba460bd6e4b547c07322ba8",
+    "rect/nav/StudioCt.cmake": "61f88d167c8adabc72b4682f2bfd89e14b11dd52e9e7253bfbab9b3fa4d9ff2f",
+    "src/DeviceLoop.hh": "7968328902db3a328211f5db29efa275fc6e5bc6a2d4a3c8ba5a5d707b6ad0f2",
+    "src/DevicePrecision.hh": "ddec73334d2826cec69a9300aedb3eaf96a134be261d1df866a42ce64191e57a",
+    "src/DeviceSource.hh": "3997f366fb0f08df3211f8185892915d4e3f4d4ca36abf2f7480146526f5a41e",
+    "src/FlightBands.hh": "bd24dd080d929d88391e470077f05ce35cc36897c6bec28b201dcbbc11874a30",
+    "src/GeneralGamma.cc": "cf9e5b86ad705a943a5fba5f451ee6c8eee30ddde2d898b130d0f6d703b98c33",
+    "src/GeneralGamma.hh": "a7006c0fbdb78b9252baa601a929488b4078f62c16106770722f9001b645e660",
+    "src/PostQueue.cuh": "67ddcdb12d2b8c6d45e0a0dcd96d572c01bf10933d332a5dd093bbecfc3f3c4c",
+    "src/QueuePolicy.hh": "d3c4d2f443c4d77b3c7a6c8a06d8872cef6942b44a525ccf1038a49d108905a4",
+    "src/Resident.cc": "be7c0d01cc5cadff0a1e70825fc5582c73ad4f2b1e680960544578aa23b35b9a",
+    "src/Resident.hh": "09bf4833898e9f6ef7df18a9535d8c5350d23f08e6a39a24fa75670b79325162",
+    "src/SameMaterial.cuh": "8a49e7e71e1db3f6dedead80f06e69ab50bacb8a04b6feb4e791220067fd56d7",
+    "src/Score.hh": "cbf35b650460e461a2878216bf9bea7c7deb29eb6917c886fc24c695a5a2af6d",
+    "src/StepProfile.cuh": "bc8c443ab1f98b91639bc6ddfb72e1e1a14ccbf754e0ec447e6625e413d60032",
+    "src/StudioMedia.hh": "9c70ae3bc3a29d4871a0a607b50f64e46a2617983c92831b3fe970008bb64a35",
+    "src/TrackPool.cuh": "1ef9332a6990a7244138a38015e758d12fb3b98e9667e5fa27b7da823c921922",
+    "src/WaterPhantom.hh": "fd0aab2c69cd15136f5dac3abaffddcf2df2d45061b97cd77341f7fa95f9af2f",
+    "src/Woodcock.cuh": "829982acc4d392b552d4b0adaa384eb73c273a7a7c3e023de793c22082682869",
+    "src/charged_lanes.cu": "5aac8dcb7f39187b6bdd6e476fe8f09e6e457a6ddbcd0aa0f9302a8c798dfc22",
+    "src/device_loop.cu": "169ad4ffa1b19b5d992c073ad220c8014d1ced82f324044d7ca25ba6c15cf367",
+    "src/device_precision.cu": "4837cd9f778f6c71b1dcc057f8dcb0a5e1779b4cd91a919d5b312e12ddf9f6b0",
+    "src/device_source.cu": "c1b47ffd9743db2ef9e844606bec56fe6aa8b5f25cfc59b2a45d1c05aab54a84",
+    "src/gamma_action.cu": "5c3e28849d287bca03faac932fb9542344bcfd5476a149c3961995d5e87b4169",
+    "src/main.cc": "7e5f2b94676c0a5991c6bd937b9b857d4196baa485eaf4b2481443016497f83f",
+    "src/post_queue.cu": "4604fd7dc59597cb43f6b18470bc59c22a0704267535f82c516aac8910571c84",
+    "src/score.cu": "8dc2d04e76e959547acddf504a52a0a9f496fea94f5c55bf0630d9358b490d29"
+  },
+  "studio": "0.15.0"
+}

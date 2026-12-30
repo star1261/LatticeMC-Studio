@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="same-origin">
+<title>批量实验 · LatticeMC Studio</title>
+<link rel="stylesheet" href="experiments.css">
+<script defer src="compute-policy.js"></script>
+<script defer src="experiments.js"></script>
+</head>
+<body>
+<header><div class="wrap row">
+  <a href="./" class="home" aria-label="回到晶格放疗工作台"><svg width="31" height="34" viewBox="0 0 32 34" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M16 1 30 9v16l-14 8L2 25V9Z M2 9l14 8 14-8M16 17v16"/><circle cx="16" cy="17" r="4" fill="currentColor" stroke="white"/></svg>LatticeMC Studio</a>
+  <div class="split"></div><h1>批量实验</h1>
+  <span id="connection" role="status">连接中</span><nav aria-label="其他功能"><a href="review.html" target="_blank" rel="noopener">剂量对比</a><a href="./#history" target="_blank" rel="noopener">运行记录</a><a href="./">工作台</a></nav>
+</div></header>
+<main class="wrap">
+<div id="error" class="warning" role="alert" hidden></div>
+<div id="layout">
+<aside class="card">
+  <div class="heading"><h2>实验设计</h2><button id="reload" class="link">刷新方案</button></div>
+  <div class="settings-scroll" tabindex="0" role="region" aria-label="实验参数">
+  <fieldset id="settings">
+    <label>实验名称<input id="name" value="晶格剂量对照" maxlength="100" autocomplete="off"></label>
+    <section>
+      <div class="row"><h3>病例与方案</h3><span id="planCount">已选 0</span></div>
+      <select id="case" aria-label="病例"></select>
+      <div id="plans"></div>
+      <div id="chosen"></div>
+    </section>
+    <section>
+      <h3>扫描参数</h3>
+      <label>计算模式<select id="engine"><option value="gpu">GPU 加速</option><option value="cpu">CPU（Geant4）</option></select></label>
+      <label>剂量网格 · mm<input id="grids" value="原生" placeholder="原生, 2, 0.5×0.5×1"></label>
+      <p class="note">用逗号分开多组间距。原生保留 CT 三轴分辨率。</p>
+      <label>样本量设置<select id="basis"><option value="packets">每个种子的光子包数</option><option value="per_seed">每个种子的目标光子数</option><option value="all_seeds">所有种子合计的目标光子数</option></select></label>
+      <div class="cols"><label id="packetBox">每次包数或上限<input id="packets" value="200"></label>
+        <label id="photonBox" hidden>目标光子数<input id="photons" value="100000000" inputmode="numeric"></label>
+        <label>分段包数<input id="segment" value="100" type="number" min="100" max="8000" step="100"></label></div>
+      <label>重复实验的随机种子<input id="seeds" value="171003529, 327193909"></label>
+      <p id="budgetNote" class="note">不同包数、种子用逗号分开，逐项组合运行。</p>
+      <label class="check"><input id="adaptive" type="checkbox">按精度自适应停止</label>
+<label class="check" id="regionalOption" hidden><input id="regionalPrecision" type="checkbox">同时检查晶格峰谷</label>
+    </section>
+    <details id="advanced">
+      <summary id="advancedTitle">计分范围与保存</summary>
+      <label>计分范围<select id="extent"><option value="full">完整 CT</option><option value="local">局部范围</option></select></label>
+      <label id="boundsLabel" hidden>相对 CT 中心的 X、Y、Z 范围 · mm<input id="bounds" value="-80 80, -80 80, -80 80"></label>
+      <div class="cols">
+        <label>逐批体素<select id="storage"><option value="standard">标准</option><option value="compact">精简</option><option value="full">完整研究</option></select></label>
+        <label>GTV 外扩 · mm<input id="margin" value="10" type="number" step="any" min="0"></label>
+      </div>
+      <p id="storageInfo" class="note"></p>
+      <details id="caseDetails">
+        <summary>按病例设置保存区域和误差目标</summary>
+        <p class="note">误差目标按相对标准误百分数填写。单项留空时 GTV 使用默认值，器官不参与停止判断。仅在自适应模式按精度提前停止。</p>
+        <div id="specific"></div>
+      </details>
+      <label id="threadBox" hidden>Geant4 线程数<input id="threads" value="16" type="number" min="1" max="16"></label>
+      <label class="check"><input id="energy" type="checkbox">另存原始能量网格</label>
+    </details>
+  </fieldset>
+  </div>
+  <div class="row footer"><button id="preview" class="primary">预览任务清单</button><span id="count"></span></div>
+</aside>
+<div class="stack">
+  <section class="card" id="previewCard" hidden>
+    <div class="heading"><h2>启动前核对</h2><button id="discard" class="link">关闭预览</button></div>
+    <div id="projection"></div>
+    <div id="coverage"></div>
+    <div class="row footer"><button class="primary" id="register">登记实验</button><span>登记后可单独启动，方案和参数已锁定。</span></div>
+  </section>
+  <section class="card">
+    <div class="heading"><h2>本机实验队列</h2><span id="batchCount"></span></div>
+    <div id="queue"></div>
+  </section>
+  <section id="detailCard" class="card" hidden>
+    <div class="heading"><h2 id="batchTitle"></h2><div id="controls" class="row"></div></div>
+    <div id="detail"></div>
+    <div id="downloads" class="row"></div>
+    <div id="tasks" class="tableBox"></div>
+  </section>
+  <div class="info">
+    <strong>实验记录保存在本机</strong>
+    <p>一次运行一组。暂停会等待本段完成，工作台重启后可继续。每次续算先校验已完成的结果。</p>
+    <p>保存的统计量按每百万入射光子归一化，仅用于科研。患者原始 CT 和轮廓不会写入三维剂量包。</p>
+  </div>
+</div>
+</div>
+</main>
+</body></html>

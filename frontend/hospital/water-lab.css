@@ -1,0 +1,358 @@
+/* Shared chrome for the three hospital research dialogs. */
+:is(#waterLab,#waterProfiles,#headReview){
+  --wl-paper:var(--desk-paper,#edf1f5);--wl-panel:var(--desk-panel,#f7f9fb);
+  --wl-line:var(--desk-line,#b7c3cf);--wl-ink:var(--desk-ink,#1e3042);
+  --wl-blue:var(--desk-blue,#1267a6);--wl-muted:var(--desk-muted,#506579);
+  --wl-dark:var(--desk-dark,#26394c);--wl-selected:var(--desk-selected,#d7eaf9);
+  --wl-bar:#e1e8ef;--wl-ctrl:30px;--wl-pad:12px;--wl-gap:9px;--wl-margin:24px;
+  color-scheme:light;font-size:13px;line-height:1.45;font-variant-numeric:tabular-nums;
+  max-width:calc(100vw - var(--wl-margin));max-height:calc(100dvh - var(--wl-margin));
+  padding:0;background:var(--wl-paper);color:var(--wl-ink);overflow:auto;overscroll-behavior:contain;
+  border:1px solid #8093a6;border-radius:2px;box-shadow:0 9px 32px #12294340;
+  scrollbar-width:thin;scrollbar-color:#92a5b6 var(--wl-paper)
+}
+:is(#waterLab,#waterProfiles,#headReview)::backdrop{background:#11223566}
+:is(#waterLab,#waterProfiles,#headReview) [hidden]{display:none!important}
+:is(#waterLab,#waterProfiles,#headReview) :is(h3,b,strong){color:var(--wl-ink)}
+:is(#waterLab,#waterProfiles,#headReview) :is(button,select,input[type=number]){
+  margin:0;min-width:0;min-height:var(--wl-ctrl);padding:4px 10px;
+  border:1px solid #a8b8c8;border-radius:2px;background:white;
+  color:var(--wl-ink);font-size:13px;line-height:1.3;box-shadow:none;gap:5px
+}
+:is(#waterLab,#waterProfiles,#headReview) :is(select,input[type=number]){
+  width:100%;height:var(--wl-ctrl);padding:2px 7px;font-weight:400;text-overflow:ellipsis
+}
+:is(#waterLab,#waterProfiles,#headReview) :is(button,select,input[type=number]):hover:not(:disabled){
+  border-color:#6e9dc2;background:#eef7ff;color:#12456b
+}
+:is(#waterLab,#waterProfiles,#headReview) :is(button,select,input,summary):focus-visible{
+  outline:2px solid var(--wl-blue);outline-offset:-2px;box-shadow:none
+}
+:is(#waterLab,#waterProfiles,#headReview) :is(button,select,input):disabled{
+  color:#596a7a;background:#e7edf2;border-color:#c4d0da;opacity:1;cursor:default
+}
+:is(#waterLab,#waterProfiles,#headReview) input[type=range]{
+  min-width:0;margin:0;height:18px;padding:0;accent-color:var(--wl-blue);cursor:pointer
+}
+:is(#waterLab,#headReview) button.primary:enabled{
+  color:white;border-color:#105987;background:var(--wl-blue);font-weight:600
+}
+:is(#waterLab,#headReview) button.primary:enabled:hover{background:#0b528a;color:white}
+:is(#waterLab,#headReview) button.primary:focus-visible{outline-color:#fff;outline-offset:-4px}
+:is(#waterLab,#waterProfiles,#headReview) .ico{width:16px;height:16px}
+:is(#waterLab,#waterProfiles,#headReview)>:is(header,.wl-head){
+  display:flex;align-items:center;flex:none;gap:14px;flex-wrap:wrap;
+  min-height:40px;padding:5px 6px 5px var(--wl-pad);background:var(--wl-dark);color:white
+}
+:is(#waterLab,#waterProfiles,#headReview) h2{margin:0;color:inherit;font-size:15px;font-weight:600}
+:is(#waterLab,#headReview) :is(.wl-head,header)>span{font-size:13px;color:#ffdb9e}
+:is(#waterLab,#waterProfiles,#headReview) :is(#wlClose,#wpClose,#hrClose,#wlReview){
+  flex:none;margin-left:auto;min-height:28px;padding:4px 6px;border-color:transparent;background:transparent;color:white
+}
+#waterLab #wlReview{border-color:#71879b;padding-inline:10px}
+#waterLab #wlClose{margin-left:0}
+:is(#waterLab,#waterProfiles,#headReview) :is(#wlClose,#wpClose,#hrClose,#wlReview):hover{
+  background:#415c75;color:white;border-color:#87a1b7
+}
+:is(#waterLab,#waterProfiles,#headReview) :is(#wlClose,#wpClose,#hrClose,#wlReview):focus-visible{
+  outline-color:#c3e7ff
+}
+:is(#waterLab,#waterProfiles,#headReview) :is(.wl-top,.wl-bottom,.wp-tools,.hr-actions){
+  display:flex;align-items:center;flex:none;gap:7px;flex-wrap:wrap;
+  padding:6px var(--wl-pad);background:var(--wl-panel);border-bottom:1px solid var(--wl-line)
+}
+:is(#waterLab,#waterProfiles,#headReview) :is(.wl-body,.hr-body,.wp-chart,#hrRows,#hrStages){
+  scrollbar-width:thin;scrollbar-color:#92a5b6 var(--wl-paper);overscroll-behavior:contain
+}
+:is(#waterLab,#waterProfiles,#headReview) :is(#wlError,#wpStatus.problem,#hrStatus.problem){
+  color:#922c1d;background:#fff1ec;border-left:3px solid #be4727;overflow-wrap:anywhere
+}
+
+/* Beam preview and transport settings. */
+#waterLab{width:clamp(1160px,80vw,1440px)}
+#waterLab .wl-row{display:flex;align-items:center;gap:var(--wl-gap);min-width:0}
+#waterLab .wl-top{justify-content:space-between}
+#waterLab .wl-tabs{gap:0}
+#waterLab .wl-tabs button{border-radius:0;padding-inline:16px}
+#waterLab .wl-tabs button+button{margin-left:-1px}
+#waterLab .wl-tabs button[aria-pressed=true]{
+  position:relative;z-index:1;background:var(--wl-selected);border-color:#7ca9c9;
+  color:#114f7b;font-weight:600;box-shadow:inset 0 -2px var(--wl-blue)
+}
+#waterLab #wlHistory{width:min(52%,460px)}
+#waterLab .wl-body{overflow:auto;min-height:0;padding:var(--wl-gap) var(--wl-pad)}
+#waterLab #wlError{margin-bottom:var(--wl-gap);padding:7px 10px}
+#waterLab .wl-choices{
+  display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.85fr) minmax(0,1.25fr);
+  column-gap:18px;row-gap:6px;margin-bottom:var(--wl-gap)
+}
+#waterLab label{
+  display:grid;gap:3px;min-width:0;color:var(--wl-muted);font-weight:500
+}
+#waterLab .wl-choices label{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:7px}
+#waterLab .wl-split{
+  display:grid;grid-template-columns:minmax(0,1.58fr) minmax(340px,1fr);gap:var(--wl-gap);align-items:start
+}
+#waterLab :is(.wl-panel,.wl-settings){min-width:0;border:1px solid var(--wl-line);border-radius:2px}
+#waterLab .wl-panel{background:#060d16;border-color:#364a5f;color:#edf5fc}
+#waterLab .wl-caption{
+  justify-content:space-between;gap:4px 10px;flex-wrap:wrap;
+  background:var(--wl-dark);padding:5px 10px;color:#f0f5fa
+}
+#waterLab .wl-caption strong{color:inherit;font-size:13px;font-weight:600}
+#waterLab #wlView{
+  width:auto;max-width:65%;min-height:26px;height:26px;
+  border-color:#748ba0;color:#f1f5fa;background:#17293b;color-scheme:dark
+}
+#waterLab #wlView:focus-visible{outline-color:#bde4ff}
+#waterLab #wlField{display:block;width:100%;height:clamp(248px,calc(100dvh - 405px),min(55dvh,650px))}
+#waterLab .wl-geometry{
+  justify-content:space-between;flex-wrap:wrap;gap:3px 12px;padding:5px 10px;
+  border-top:1px solid #34485b;font-size:13px;color:#edf4fb;background:#122133
+}
+#waterLab #wlExposure{font-weight:600;color:#a7d6fa}
+#waterLab #wlExposure[data-off=true]{color:#ffd28b}
+#waterLab .wl-scrub{
+  padding:5px 10px;gap:10px;background:var(--wl-panel);color:var(--wl-ink)
+}
+#waterLab #wlPlay{min-height:26px;padding:3px 14px}
+#waterLab #wlPlay:enabled{color:#0b5289;border-color:#86b2cf}
+#waterLab #wlSlider{flex:1}
+#waterLab #wlPoint{font-size:13px;font-weight:600;white-space:nowrap}
+#waterLab .wl-distribution{background:#101c2a}
+#waterLab .wl-distribution .wl-caption{padding-block:4px;font-size:12px}
+#waterLab #wlSegment{color:#ffdc9b;font-weight:600}
+#waterLab #wlWeights{display:block;width:100%;height:clamp(38px,5.2dvh,60px);margin-top:4px;cursor:crosshair}
+
+/* The settings column shares the same numerical grid as saved results. */
+#waterLab .wl-settings{display:flex;flex-direction:column;align-self:stretch;background:var(--wl-panel);overflow-wrap:anywhere}
+#waterLab .wl-settings h3,#headReview .hr-study h3{
+  font-size:13px;line-height:1.4;font-weight:600;padding:6px 10px;
+  color:var(--wl-ink);background:var(--wl-bar);border-bottom:1px solid var(--wl-line)
+}
+#waterLab .wl-settings h3:not(:first-child){border-top:1px solid var(--wl-line)}
+#waterLab :is(.wl-stats,.wl-output){
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:#c8d3dd
+}
+#waterLab :is(.wl-stats,.wl-output)>div{
+  min-width:0;padding:7px 12px;background:white;overflow-wrap:anywhere
+}
+#waterLab :is(.wl-stats,.wl-output) small{color:var(--wl-muted);font-size:12px}
+#waterLab :is(.wl-stats,.wl-output) b{display:block;color:#1a4566;font-size:17px;line-height:1.3;margin-top:2px}
+#waterLab .wl-machine{
+  flex:1;padding:4px 12px;gap:16px;background:white;border-top:1px solid #c8d3dd;line-height:1.8
+}
+#waterLab #wlOrbit{width:84px;height:84px;flex:none}
+#waterLab #wlHead{white-space:pre-line}
+#waterLab .wl-inputs{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:var(--wl-gap) 12px;padding:10px 12px
+}
+#waterLab #wlHint,#waterLab details{font-size:13px;color:var(--wl-muted);line-height:1.55}
+#waterLab #wlHint{padding:0 12px 9px}
+#waterLab details{border-top:1px solid #cad6df;padding:7px 12px}
+#waterLab details summary{color:#0c578d;font-weight:600;cursor:pointer}
+#waterLab details p{margin:5px 0 0;color:inherit}
+#waterLab .wl-bottom{flex-wrap:nowrap;border-top:1px solid var(--wl-line);border-bottom:0;min-height:46px}
+#waterLab .wl-bottom>div{min-width:0;flex:1;overflow-wrap:anywhere;color:#374f65}
+#waterLab #wlProgress{display:block;width:100%;height:7px;margin-top:3px;accent-color:var(--wl-blue)}
+#waterLab #wlRun{min-width:136px}
+#waterLab #wlCancel:enabled{color:#9a2b1b;background:#fff7f3;border-color:#c58070}
+#waterLab #wlCancel:enabled:hover{color:#852614;background:#ffe3db}
+
+/* Water energy maps share a single linear display scale. */
+#waterLab .wl-summary{justify-content:space-between}
+#waterLab #wlName{font-size:14px;overflow-wrap:anywhere}
+#waterLab #wlArm{width:auto;flex:none;max-width:45%}
+#waterLab .wl-output{
+  grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--wl-line);margin-block:var(--wl-gap)
+}
+#waterLab #wlDiff:not(:empty){font-size:13px;color:var(--wl-muted);margin-bottom:var(--wl-gap)}
+#waterLab #wlSlices{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;background:#637589;
+  border:1px solid #455b70
+}
+#wlSlices>div{
+  display:flex;flex-direction:column;align-items:center;min-width:0;background:#03080f;color:#fff
+}
+#wlSlices>div>div{
+  width:100%;padding:5px 10px;font-size:13px;font-weight:600;background:var(--wl-dark);color:white
+}
+#wlSlices canvas{
+  display:block;width:min(100%,max(222px,calc(100dvh - 405px)),480px);
+  height:auto;aspect-ratio:1;cursor:crosshair
+}
+#waterLab #wlSlices input{width:calc(100% - 20px);margin-block:5px;accent-color:#81bee9;color-scheme:dark}
+#waterLab :is(.wl-scale,.wl-save){flex-wrap:wrap;gap:6px 10px;font-size:13px}
+#waterLab .wl-scale{
+  padding:7px 10px;border:1px solid var(--wl-line);border-top:0;background:var(--wl-panel)
+}
+#waterLab #wlValue{margin-right:auto;font-weight:600;color:#164363}
+#waterLab .wl-scale i{
+  width:clamp(96px,12vw,210px);height:10px;border:1px solid #8597a6;
+  background:linear-gradient(to right,#071421,#154590,#00aaa6,#f2e36b,#ff7037,#fff6e7)
+}
+#waterLab .wl-save{padding-top:var(--wl-gap)}
+#waterLab .wl-save span{margin-right:auto;color:#73410d;font-weight:600}
+#waterLab #wlProfiles:enabled{background:#e1effb;color:#134e79;border-color:#8bacc7}
+#waterLab #wlProfiles:enabled:hover{background:#d1e9fb}
+
+/* Profile samples stay readable as a wide plot scrolls on narrow displays. */
+#waterProfiles{width:clamp(880px,63vw,1100px)}
+#waterProfiles #wpOrigin{color:#d9e5ee;overflow-wrap:anywhere}
+#waterProfiles .wp-tools label{display:inline-flex;align-items:center;gap:8px;min-width:0;color:var(--wl-muted)}
+#waterProfiles #wpAxis{max-width:100%;width:184px}
+#waterProfiles #wpDepth{width:86px}
+#waterProfiles #wpCsv{margin-left:auto}
+#waterProfiles #wpStatus{padding:8px var(--wl-pad);color:#375267;overflow-wrap:anywhere}
+#waterProfiles #wpView{
+  min-height:0;overflow:auto;overscroll-behavior:contain;border-top:1px solid var(--wl-line);
+  background:white;padding:10px var(--wl-pad)
+}
+#waterProfiles .wp-chart{max-width:100%;overflow-x:auto}
+#waterProfiles #wpPlot{display:block;width:100%;min-width:710px;height:auto;cursor:crosshair}
+#waterProfiles #wpPoint{
+  display:block;margin:6px 0;padding:6px 10px;text-align:center;color:#16496e;
+  background:var(--wl-paper);border:1px solid #d2dce5;font-weight:600;overflow-wrap:anywhere
+}
+#waterProfiles #wpSample{display:block;width:90%;margin:4px auto 0}
+
+/* Evidence stages use explicit text, selection and state colors together. */
+#headReview{width:clamp(990px,72vw,1240px)}
+#headReview #hrSave{margin-left:auto}
+#headReview #hrStatus{
+  flex:none;padding:8px var(--wl-pad);font-size:13px;color:#375267;background:#e2edf6;
+  border-left:3px solid #5183a9;overflow-wrap:anywhere
+}
+#headReview #hrStatus.sample{background:#fff0ce;color:#744304;border-left-color:#b57917}
+#headReview #hrContent{display:flex;flex-direction:column;min-height:0}
+#headReview .hr-body{min-height:0;overflow:auto;padding:var(--wl-gap) var(--wl-pad)}
+#headReview #hrModel{
+  display:grid;grid-template-columns:1.3fr .8fr 1fr 1.1fr;margin-bottom:var(--wl-gap);
+  gap:1px;background:#c5d1dd;border:1px solid var(--wl-line)
+}
+#hrModel div{min-width:0;padding:7px 10px;background:white}
+#hrModel span,#hrModel strong{display:block;overflow-wrap:anywhere}
+#hrModel span{color:var(--wl-muted);font-size:12px}
+#hrModel strong{font-size:14px;margin-top:3px}
+#headReview .hr-study{display:grid;grid-template-columns:218px minmax(0,1fr);gap:var(--wl-gap)}
+#headReview .hr-study :is(aside,article){min-width:0;background:white;border:1px solid var(--wl-line)}
+#headReview #hrStages{display:flex;flex-direction:column;min-width:0}
+#headReview #hrStages button{
+  display:flex;justify-content:space-between;gap:8px;width:100%;padding:6px 10px;
+  text-align:left;border:0;border-bottom:1px solid #d4dee7;border-radius:0;background:white
+}
+#headReview #hrStages button:last-child{border-bottom-color:transparent}
+#headReview #hrStages button:hover{background:#ecf5fb}
+#headReview #hrStages button[aria-pressed=true]{
+  background:var(--wl-selected);color:#0c4974;font-weight:600;box-shadow:inset 3px 0 var(--wl-blue)
+}
+#headReview #hrStages small{font-size:12px;color:var(--wl-muted)}
+#hrRows [data-state=ok] td:last-child{color:#086138}
+#headReview #hrStages [data-state=consistent] small{color:#086138}
+#headReview #hrStages [data-state=missing] small{color:#814805}
+#headReview #hrStages [data-state=failed] small,#hrRows tr:not([data-state=ok]) td:last-child{
+  color:#9e3217;font-weight:600
+}
+#headReview #hrRows{max-height:clamp(205px,35dvh,410px);overflow:auto;min-width:0}
+#hrRows table{
+  border-spacing:0;width:100%;text-align:right;font-size:13px;
+  color:var(--wl-ink);font-variant-numeric:tabular-nums
+}
+#hrRows :is(td,th){border-bottom:1px solid #d2dee6;padding:6px 9px;white-space:nowrap}
+#hrRows th{position:sticky;top:0;background:#eef3f7;color:#344e65;font-weight:600}
+#hrRows :is(td,th):nth-child(-n+2){text-align:left}
+#hrRows tbody tr:nth-child(even){background:#f6f9fc}
+#hrRows tbody tr:hover{background:#edf6fd}
+#hrRows tr:not([data-state=ok]) td:last-child{background:#fff1e7}
+#hrMissing p{margin:7px 10px;color:var(--wl-muted);font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+#headReview #hrLimit{
+  display:block;flex:none;padding:8px var(--wl-pad);background:var(--wl-panel);
+  color:#744304;font-size:13px;border-top:1px solid var(--wl-line);overflow-wrap:anywhere
+}
+
+/* Fit the primary controls above the fold at 1280 × 720. */
+@media(max-height:830px),(max-width:1080px){
+  :is(#waterLab,#waterProfiles,#headReview){--wl-pad:9px;--wl-gap:7px;--wl-ctrl:28px;--wl-margin:16px}
+  #waterLab #wlField{height:clamp(225px,calc(100dvh - 382px),450px)}
+  #waterLab :is(.wl-stats,.wl-output)>div{padding:5px 9px}
+  #waterLab :is(.wl-stats,.wl-output) b{font-size:16px}
+  #waterLab .wl-inputs{padding:7px 9px}
+  #waterLab #wlOrbit{width:74px;height:74px}
+  #waterLab .wl-machine{padding-block:2px}
+  #waterLab .wl-geometry{padding-block:4px}
+  #waterLab .wl-settings h3,#headReview .hr-study h3{padding-block:4px}
+  #headReview #hrStages button{padding-block:5px}
+  #headReview .hr-study{grid-template-columns:190px minmax(0,1fr)}
+}
+@media(min-width:1700px) and (min-height:940px){
+  :is(#waterLab,#waterProfiles,#headReview){--wl-ctrl:34px;--wl-gap:12px;--wl-pad:14px;font-size:14px}
+  :is(#waterLab,#waterProfiles,#headReview) :is(select,button,input[type=number]){font-size:14px}
+  #waterLab :is(.wl-stats,.wl-output)>div{padding:12px 15px}
+  #waterLab :is(.wl-stats,.wl-output) b{font-size:19px}
+  #waterLab #wlOrbit{width:clamp(94px,10dvh,146px);height:auto}
+  #waterLab .wl-inputs{gap:12px;padding:14px}
+  #waterLab #wlHint,#waterLab details{font-size:14px}
+  #headReview .hr-study{grid-template-columns:250px minmax(0,1fr)}
+  #headReview #hrStages button,#hrRows :is(td,th){font-size:14px;padding:9px 12px}
+}
+@media(max-width:880px){
+  #waterLab .wl-choices{gap:7px}
+  #waterLab .wl-choices label{grid-template-columns:minmax(0,1fr);gap:2px}
+  #waterLab .wl-split{grid-template-columns:minmax(0,1fr) 328px}
+  #waterLab .wl-inputs{column-gap:8px}
+  #waterLab .wl-save span{width:100%}
+  #headReview #hrModel{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #headReview .hr-study{grid-template-columns:minmax(0,1fr)}
+  #headReview #hrStages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  #headReview #hrStages button{border-right:1px solid #d4dee7}
+  #headReview #hrStages button:last-child{border-bottom-color:#d4dee7}
+}
+@media(max-width:760px){
+  #waterLab .wl-split,#waterLab #wlSlices{grid-template-columns:minmax(0,1fr)}
+  #waterLab #wlSlices canvas{width:min(100%,max(280px,45dvh),480px)}
+  #waterLab .wl-output{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #waterLab .wl-choices{grid-template-columns:minmax(0,1fr) minmax(0,.85fr)}
+  #waterLab .wl-choices label:last-child{grid-column:1/-1}
+  #waterLab #wlField{height:clamp(235px,40dvh,440px)}
+  #waterLab #wlValue{width:100%}
+  #waterLab :is(.wl-geometry,.wl-caption){font-size:12px}
+  #waterLab .wl-geometry{gap:3px 8px}
+  #waterProfiles #wpCsv{margin-left:0}
+}
+@media(max-width:620px){
+  :is(#waterLab,#waterProfiles,#headReview)>:is(header,.wl-head){gap:4px 8px}
+  :is(#waterLab,#waterProfiles,#headReview)>:is(header,.wl-head)>span{order:3;width:100%;font-size:12px}
+  #waterLab #wlHistory{width:100%}
+  #waterLab .wl-tabs{flex:1}
+  #waterLab .wl-tabs button{flex:1}
+  #headReview #hrStages{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #headReview .hr-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #headReview #hrSave{margin-left:0}
+  #headReview #hrStages button{gap:3px;flex-wrap:wrap;padding:5px}
+  #waterLab .wl-save{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #waterLab .wl-save span{grid-column:1/-1}
+  #waterLab .wl-bottom{flex-wrap:wrap}
+  #waterLab .wl-bottom>div{flex-basis:140px}
+  #waterLab :is(#wlRun,#wlCancel){flex:auto;min-width:116px}
+}
+@media(max-width:420px){
+  :is(#waterLab,#waterProfiles,#headReview){--wl-pad:7px;--wl-margin:10px}
+  #waterLab .wl-choices,#waterLab .wl-inputs{grid-template-columns:minmax(0,1fr)}
+  #waterLab .wl-choices label,#waterLab .wl-inputs label{grid-template-columns:68px minmax(0,1fr);align-items:center}
+  #waterLab #wlView{max-width:58%}
+  #waterLab .wl-machine{gap:6px;padding-inline:5px}
+  #waterLab .wl-scrub{flex-wrap:wrap;gap:5px}
+  #waterLab #wlPoint{font-size:12px}
+  #waterLab #wlSlider{min-width:74px}
+  #headReview .hr-actions button{padding-inline:4px}
+  #waterProfiles .wp-tools label{width:100%}
+  #waterProfiles #wpAxis{flex:1}
+}
+@media(max-height:520px){
+  /* Very short windows scroll as a unit so nested toolbars cannot crowd out data. */
+  :is(#waterLab,#waterProfiles,#headReview){scroll-padding-block:72px 64px}
+  #waterLab .wl-body,#waterProfiles #wpView,#headReview #hrContent{flex:none;overflow:visible}
+  #waterLab .wl-head,#waterProfiles header,#headReview header{position:sticky;top:0;z-index:3}
+  #waterLab .wl-bottom{position:sticky;bottom:0;z-index:2}
+}

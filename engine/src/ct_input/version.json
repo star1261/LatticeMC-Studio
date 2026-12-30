@@ -1,0 +1,32 @@
+{
+  "celeritas": "0.7.1",
+  "navigation": [
+    2,
+    3
+  ],
+  "schema": 1,
+  "sources": {
+    "rect/nav/Guard.hh": "3c1f361676d56ce10a1ed5eb6eb767c9e32f19a76e03c2016a1679aafcaf1e43",
+    "rect/nav/StudioCt.cmake": "61f88d167c8adabc72b4682f2bfd89e14b11dd52e9e7253bfbab9b3fa4d9ff2f",
+    "rect/nav/density_geometry.py": "8b531d828a823776f81cf530c2f6c9e521bd15a7ba7be96ef5068ca96423b6c8",
+    "rect/nav/overlay.py": "702b30872f5715e6b5fbf6af21c072bced87cdfd79647105d497aa36f05cdf91",
+    "rect/rect_input_native.py": "ad9a6db3a0a2081d204d3e3621aee74ce712f97115a790d7f044da894b2c339c",
+    "src/StudioCtInput.hh": "d67f6706565c2e1af7d45067c5b41c08506db256f5b995abf5b9a11a941225aa",
+    "src/ct_input/Dispatch.hh": "07b96638eb9c2b7c2caf6ef53831c7b9cc99dcbae94a7bbf1950a0f7f0611b9e",
+    "src/ct_input/LICENSE.md": "a98c60af8060c9acd5306e4e767b0dcb2a8ade75661947c8a6c2020eb9ebd9e2",
+    "src/ct_input/StudioCtParams.cc": "3e971e7b69d1824d85da729a41758e5fc76f8a26286a6f2181834fa63648914a",
+    "src/ct_input/StudioCtParams.hh": "61f3cfa4188b5858b70d29ed4ebcc99f9fe17dc8c7dad3fbe64fd492d8c14f4a",
+    "src/ct_input/StudioFramework.cc": "a4225b3aae88c0e2b20dfc34b5efa22df49cd6048004dccf6d5bdcc33d4f8aa5",
+    "src/ct_input/StudioModel.cc": "cb5a63ad45e717bf507a39969d248f41f8210ecd2ad9192529cab362198b4a10",
+    "src/ct_input/StudioProblem.cc": "48ae1fee22bfff758e5b860c1797aa9e27b25ffd336e3205b87380e425ae52a3",
+    "src/geometry_check.cc": "50c16b03e187cef1d900dc114e8545d60b7904d7717f4d1dd2f7f6b3dadc62c8"
+  },
+  "upstream": {
+    "accel/SharedParams.cc": "b1c26aea4c3dc4a1b00ca9fad9c8fbd0bfb1d5416dc5e27b3d9aea16b5812c6c",
+    "accel/SharedParams.hh": "e6fa6418812f6abb450b88c9042ac2beca9c38cfe20c5b99e82f592a28d737f6",
+    "celeritas/setup/FrameworkInput.cc": "7c9b1c9073173abf4d9799d762b5b3436cf2ea33d5370f8cecc580f426447a17",
+    "celeritas/setup/Model.cc": "b8a98ab61f8ad1a3fc8203432b016eedabe7f2efcbf36c2c7af81e64b53a0b8e",
+    "celeritas/setup/Problem.cc": "42509adefa7768628d9180322646484dce835acb0f3a064880dda6fe8318d96d",
+    "orange/OrangeParams.cc": "6e7d01d8e313ec87cd92b9f1e5e231608129f1f03b06927fb77000298548e379"
+  }
+}

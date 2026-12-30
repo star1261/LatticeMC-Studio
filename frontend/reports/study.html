@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>计分与剂量分析 · LatticeMC</title>
+<style>@@CSS@@</style>
+</head>
+<body class="pending">
+<div id="reportLoading" role="status">
+<span class="mark">L</span><h2>正在核对剂量归档</h2>
+<p>首次打开大报告可能需要几十秒。仅读取已保存的结果。</p>
+<button id="retryOpen" hidden>重新打开</button>
+</div>
+<header><div><span class="mark">L</span> LatticeMC　<span class="muted">研究记录</span></div>
+<div class="actions"><button id="csv">导出 CSV</button><button id="json">统计 JSON</button></div></header>
+<main>
+<section class="intro"><div><p class="kicker" id="run"></p><h1>剂量与区域统计</h1>
+<p id="subtitle"></p></div><div class="state" id="stop"></div></section>
+<section class="metrics" id="metrics"></section>
+<section class="panel" id="comparison">
+<div class="line topbar"><h2>相对剂量</h2>
+<div class="seg modes" aria-label="查看剂量分布"><span id="mode"><button id="compare" aria-pressed="false" disabled>同层对照</button></span>
+<button id="three" aria-pressed="true">模拟三视图</button><button id="beamCover" aria-pressed="false" hidden>几何覆盖</button></div>
+<div class="seg" id="axis" aria-label="对照切面" hidden><button data-axis="2" aria-pressed="true">横断面</button><button data-axis="1" aria-pressed="false">冠状面</button><button data-axis="0" aria-pressed="false">矢状面</button></div>
+<div class="actions toggles"><select id="arm" aria-label="模拟引擎" hidden></select>
+<label><input id="contour" type="checkbox" checked> 靶区</label>
+<label><input id="smooth" type="checkbox" checked> 平滑轮廓</label>
+<label><input id="iso" type="checkbox"> 等剂量线</label>
+<label><input id="spots" type="checkbox"> 模拟球</label></div></div>
+<div class="line" id="displaySettings">
+<div class="actions"><label for="window">CT 窗</label><select id="window">
+<option value="540,50" selected>医院默认</option>
+<option value="2000,0">全范围</option><option value="400,40">软组织</option>
+<option value="1600,-500">肺</option><option value="1800,350">骨</option>
+<option value="custom">自定义</option></select>
+<div class="actions" id="customWindow" hidden>
+<label>窗宽 <input id="ctWidth" type="number" min="1" max="65536" value="540"></label>
+<label>窗位 <input id="ctLevel" type="number" min="-32768" max="32767" value="50"></label></div>
+<label for="opacity">叠加</label><input type="range" id="opacity" min="0" max="100" value="60"><output id="alpha">60%</output>
+</div><div class="actions" id="doseWindow">
+<label>色标 <select id="doseScale"><option value="linear" selected>线性</option><option value="sqrt">平方根</option></select></label>
+<label for="doseLow">隐藏低于</label><input id="doseLow" type="range" min="0" max="99" value="20"><output id="lowValue">20%</output>
+<label for="doseHigh">上限</label><input id="doseHigh" type="range" min="1" max="100" value="100"><output id="highValue">100%</output>
+<button id="resetScale" type="button">全范围</button>
+<button id="hospitalScale" type="button">恢复医院显示</button>
+</div></div>
+<div class="line legend"><span id="range"></span><div class="ramp"><div class="scale"><i id="cut"></i></div><div id="ticks"></div></div><span id="normal">各自全局峰值为 100%</span></div>
+<div class="line tools">
+<select id="reference" aria-label="选择医院计划和剂量" hidden></select>
+<div class="seg" id="mouseMode" aria-label="图像操作">
+<button data-tool="point" aria-pressed="true" title="单击定位，滚轮切层，Ctrl 加滚轮缩放">定位</button>
+<button data-tool="pan" aria-pressed="false" title="拖动图像平移，也可随时按右键拖动">平移</button>
+<button data-tool="line" aria-pressed="false" title="在任一图上拖动，或依次点击起点和终点">画线剖面</button></div>
+<select id="quickProfile" aria-label="方向剖面或近邻连线">
+<option value="">快捷剖面</option>
+<optgroup label="通过十字线"><option value="0">沿 X 轴</option>
+<option value="1">沿 Y 轴</option><option value="2">沿 Z 轴</option></optgroup>
+</select>
+<button id="clearPath" hidden>清除画线</button>
+<div class="actions zoom"><button id="shrink" aria-label="缩小">−</button>
+<output id="zoomText">100%</output><button id="grow" aria-label="放大">＋</button>
+<button id="fit">复位</button></div>
+<button id="dualDVH" aria-expanded="false" hidden>对比 DVH</button>
+</div>
+<div id="compareStatus" role="status"></div>
+<div id="beamTools" hidden>
+  <div class="actions pathOptions">
+    <label>右图路径 <select id="beamPreset" aria-label="对照路径"></select></label>
+    <button id="beamRestore" disabled>切回原路径</button>
+    <select id="screenDepth" aria-label="横断面筛选范围"><option value="1">当前层</option><option value="17">前后各 8 层</option><option value="33">前后各 16 层</option></select>
+    <button id="screenPaths">同点筛选</button>
+    <span id="beamPreviewTag">科研圆束</span>
+  </div>
+  <div class="line">
+    <div class="actions"><select id="beamSpot" aria-label="选择直射束球心"></select>
+      <select id="beamAngle" aria-label="选择传播方向或连续弧"></select>
+      <button id="beamPrev" aria-label="上一个方向">‹</button><button id="beamNext" aria-label="下一个方向">›</button>
+      <button id="beamPlay">回放</button><button id="beamReset">全部</button>
+      <button id="beamGap" hidden title="沿垂直于旋转平面的方向，将十字线移到相邻直射带之间的计分体素">查看间隙</button>
+    </div>
+    <div class="beamLegend" title="所选球心和方向中，穿过该点的射束权重占比。对数增强显示，零值透明。">
+      路径权重 <span>0</span><i></i><span>1%</span><i></i><span>100%</span>
+    </div>
+  </div>
+  <div id="beamInfoLine"></div>
+  <div id="screenSummary" hidden></div>
+</div>
+<div id="views"></div>
+<div class="line"><span id="readout" aria-live="polite"></span><span id="isoNames" hidden>等剂量线　<b>20%</b>　<b>50%</b>　<b>80%</b>　<b>95%</b></span></div>
+<p class="note" id="geometry"></p>
+<p id="problem" role="alert"></p>
+<details id="screenResults" hidden>
+  <summary>射束路径筛选 · 仅几何</summary>
+  <div class="line">
+    <span id="screenPoint"></span>
+    <div class="actions"><button id="screenBack">回到取样位置</button><button id="screenCsv">几何 CSV</button></div>
+  </div>
+  <div id="screenTable" class="scroll"></div>
+  <p class="note" id="screenReadout"></p>
+  <details id="axisDetails"><summary>原剂量的三轴球对统计</summary>
+    <div id="screenProfiles" class="scroll"></div>
+    <p class="note">在原任务的同间距、沿坐标轴排列的球对中，先逐对求峰均值、谷值和连线峰谷比，再分别取中位数。核心与中点均值比另列。</p>
+  </details>
+  <details><summary>取样与指标</summary>
+    <p id="screenMethod" class="note"></p>
+    <p class="note">平面内偏差是 XZ 外环各点直射权重相对 XZ 连续整弧的均方根差，除以参考均方根。带上、带间为各自取样点的权重中位数，对比度取两者差的绝对值除以两者之和。中点比为每对球的中点权重除以两个球心的平均权重，再按方向取中位数。空白项表示无法比较。几何权重不含衰减与散射，不能当作剂量或峰谷比。</p>
+  </details>
+</details>
+<div class="compare-plot" id="pathBox" hidden>
+<div class="line"><h3 id="pathTitle">沿线剖面</h3><span class="keyStudy"></span><span class="keyRef"></span>
+<label id="peakChoice" hidden>峰对 <select id="peakIndex"></select></label>
+<button id="downloadPath" disabled>剖面 CSV</button></div>
+<div class="plot-grid">
+<div><svg id="pathGraph" viewBox="0 0 760 254" role="img" aria-label="沿线相对剂量与峰谷"></svg>
+<input type="range" id="pathIndex" min="0" max="1" aria-label="剖面取样点" disabled>
+<div id="pathProbe" class="probe-readout"></div></div>
+<div><div id="pathStats"></div><div id="pathHint" class="note" role="status"></div></div></div>
+</div>
+<div class="compare-plot" id="dualBox" hidden>
+<div class="line"><h3>同结构 DVH</h3><span class="keyStudy"></span><span class="keyRef"></span>
+<select id="dualROI" aria-label="对照结构"></select>
+<button id="downloadDVH" disabled>DVH CSV</button>
+<button id="closeDVH" aria-label="收起对比 DVH">收起</button></div>
+<div id="dualStatus" class="note" role="status"></div>
+<div id="dualGraphs"></div><div class="scroll" id="dualStats"></div>
+</div>
+</section>
+<section class="panel" id="planPanel" hidden>
+<div class="line"><h2 id="planTitle">布球与射束</h2><div class="actions">
+<label for="spotSelect">定位球心</label><select id="spotSelect"></select>
+<button id="planExport">方案 JSON</button></div></div>
+<p id="beamInfo"></p><p id="spotStatus" class="note" role="status"></p>
+<div class="scroll" id="layoutTable"></div>
+<details><summary>排列、边界与射束参数</summary><div id="targetParams" class="scroll"></div>
+<p id="beamNotes" class="note"></p><div id="beamTables" class="graphs">
+<div class="scroll" id="angles"></div><div class="scroll" id="spectrum"></div></div>
+<details id="samplingDetails"><summary>实际入射方向与光子份额</summary>
+<div class="line"><span id="samplingStatus"></span><button id="samplingCsv">角度分布 CSV</button></div>
+<div class="scroll" id="samplingTable"></div>
+</details>
+<p class="note" id="planHash"></p></details>
+</section>
+<section class="panel">
+<div class="line"><h2>靶区与器官</h2><label for="roi">查看剂量体积直方图</label><select id="roi"></select></div>
+<p class="muted">覆盖率以原始 CT 上勾画的 ROI 为准。接触首尾层的器官保留已勾画区域，局部计分只统计实际覆盖的部分。</p>
+<div class="scroll" id="organs"></div>
+<div class="graphs"><div><h3>累积 DVH</h3><canvas id="dvh" width="900" height="390"></canvas><p class="note" id="coverage"></p></div>
+<div><h3>逐段收敛</h3><canvas id="convergence" width="900" height="390"></canvas><p class="note" id="goal"></p></div></div>
+</section>
+<section class="panel" id="curves">
+<div class="line"><h2>峰谷与径向剂量</h2>
+<div class="actions"><label for="target">靶区筛选</label><select id="target"></select>
+<button id="profileCsv">峰谷 CSV</button></div></div>
+<div class="graphs" id="doseCurves">
+<div>
+<div class="line"><h3>近邻连线</h3><select id="lineSelect" aria-label="选择近邻球对"></select></div>
+<div class="profile-label" id="lineHeadline"></div>
+<svg id="profileChart" role="img" aria-label="连线剂量或梯度曲线" viewBox="0 0 600 274"></svg>
+<div id="scrub"><input id="profileIndex" type="range" min="0" aria-label="沿线采样位置">
+<p id="profileReading"></p></div>
+<div class="actions"><label><input id="gradient" type="checkbox"> 沿线梯度</label>
+<button id="locateValley">定位谷值</button><button id="comparePair">在剂量图查看</button>
+<button id="lineCsv">采样点 CSV</button></div>
+<p class="note" id="lineNote" role="status"></p>
+</div>
+<div>
+<div class="line"><h3>径向分布</h3><select id="radialSelect" aria-label="选择径向分析球"></select></div>
+<div class="profile-label" id="radialHeadline"></div>
+<svg id="radialChart" role="img" aria-label="各球壳剂量与逐批标准误" viewBox="0 0 600 274"></svg>
+<div id="bands" class="scroll"></div>
+<p class="note">横轴从球心向外。每段表示该半径区间的质量加权均值，误差棒为 ±1 个逐批标准误。空隙没有统计值。</p>
+</div>
+</div>
+<div id="pairTable" class="scroll"></div>
+<details><summary>峰、谷和误差怎样取样</summary>
+<p>沿同靶区两球的球心连线，按实际体素中心做三线性插值，最外半个体素取边缘中心值。取三轴中跨度最大的体素数向上取整，再乘 2 作为等距分段数。首尾为球心，正中为几何中点。剂量图与原始计分网格保持不变。</p>
+<p>两侧浅色带表示连线落在各球内的部分。分别取其中最大值为两峰，取两球面之间开区间的最小采样值为谷。PVDR 等于两峰算术平均值除以谷值。最陡梯度取相邻点剂量差除以实际步长，按绝对值最大的一段保留正负号。</p>
+<p>PVDR 的 SE 在本次选中的峰谷位置固定后由逐批数据计算，保留分子分母的协方差。没有计入搜索极值带来的不确定度。计分范围不完整、球间没有可分辨采样点或谷值为零时，不报告 PVDR。晶格采样表中的中点剂量是球形区域的均值。</p>
+</details>
+</section>
+<section class="panel"><div class="line"><h2>晶格采样</h2><span class="muted">沿用上方靶区筛选</span></div>
+<p class="note">重叠区域逐球保留，并集按体素去重。每个靶区仅使用内部近邻，几何中点与实际采样谷值分别定义。</p>
+<div class="scroll" id="ratios"></div><div class="scroll" id="sites"></div></section>
+<section class="panel"><h2>停止判定与保存范围</h2><p id="decision"></p><div class="scroll" id="pending"></div>
+<div id="regionalResult" hidden>
+<h3>晶格分区精度</h3><p id="regionalReason"></p>
+<div class="scroll" id="regionalSummary"></div>
+<details id="regionalHistory"><summary>查看各次检查和判定方法</summary>
+<div class="scroll" id="regionalChecks"></div>
+<p>以完整种子段为单位重复抽样，每次重新选择峰和谷。半宽取区间两端距点估计的较大值，保守误差估计使用段间方差。接近零的剂量按绝对误差判断，单位为 µGy / 百万入射光子。两列误差都需达标，还要检查相邻两次的变化。</p>
+<p>第 20 段首次检查，此后每 10 段及预算末段复查。联合连续通过 3 次才可提前停止。95% 半宽描述本次重抽样的波动，提前停止后不保证 95% 覆盖率。存在罕见大贡献时，建议用固定光子数和独立种子复核。</p></details>
+</div>
+<h3>数据归档</h3><p id="storage"></p><div id="arms"></div>
+<details><summary>查看计算口径和坐标</summary><p>表中均值按质量加权。分位数与 DVH 按覆盖体积加权，粗剂量体素内假定剂量均匀。球与球壳按物理体素中心取样。局部统计只计算与网格相交的部分，未计分区域不填零。</p>
+<p>每 50 包为一批，RSE 为逐批均值的标准误除以均值。无正均值时不报告相对标准误。剂量比保留同一批的协方差。双端差异以 Geant4 为分母，差异误差单位为百分点。统计停止只反映抽样波动。</p>
+<pre id="parameters"></pre></details></section>
+<footer>合成与科研算法验证使用　·　不能据此判定临床剂量精度</footer>
+</main>
+<script id="layoutInfo" type="application/json">@@LAYOUT@@</script>
+<script id="record" type="text/plain">@@RECORD@@</script>
+<script id="frozenPlan" type="text/plain">@@PLAN@@</script>
+<script id="frames" type="application/json">@@FRAMES@@</script>
+<script id="sheet" type="application/json">@@CSV@@</script>
+<script id="profileExtra" type="application/json">@@EXTRA@@</script>
+<script id="profileTable" type="text/plain">@@LINECSV@@</script>
+<script>@@PROFILEJS@@</script>
+<script>@@JS@@</script>
+</body></html>

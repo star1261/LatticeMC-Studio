@@ -1,0 +1,28 @@
+LatticeMC Studio @RELEASE@  |  Windows x64 + WSL 2
+本软件用于科研，尚未完成临床标定和验收。不能用于治疗决策。
+
+原创代码和文档用于非商业学习、教学和科研时免费，商用须事先取得著作权人的书面授权。详见 Studio/LICENSE。第三方代码、运行库和数据各有其适用条款。
+总索引见 Studio/THIRD_PARTY.md，署名、上游改编说明与能谱来源见 Studio/NOTICE.md。
+This product includes software developed by Members of the Geant4 Collaboration ( http://cern.ch/geant4 ).
+
+本产品使用 CLHEP 库及含 VDT 的 Geant4 数学头文件。CLHEP 受 LGPLv3 保护。
+完整许可原文见 Studio/licenses/LGPL-3.0.txt 和 Studio/licenses/GPL-3.0.txt。
+对应源码见本目录 Geant4-11.4.3-CLHEP-source.zip，重建及重新组合工具见 relink_clhep.py。
+按 Studio/licenses/CLHEP.md 可使用接口兼容的修改版，调试这些修改所需的逆向工程不受本项目限制。
+原生计算库的其他许可及署名见 Studio/licenses。12 份原始物理数据的来源见 Physics/SOURCES.json。
+
+本程序使用 NVIDIA CUDA Runtime 12.9.79 的 Linux x86_64 组件 libcudart.so.12。
+此组件仅作为该应用的一部分提供，使用与再分发须遵守 CUDA-12.9.79-LICENSE.txt。
+https://developer.download.nvidia.com/compute/cuda/redist/cuda_cudart/linux-x86_64/cuda_cudart-linux-x86_64-12.9.79-archive.tar.xz
+
+桌面端与 Python
+WebView2 SDK 的适用条款见 WebView2-LICENSE.txt 和 WebView2-NOTICE.txt。
+WebView2 运行时另行安装，包内仅含微软安装引导程序。安装前请阅读微软条款。
+CPython 3.14.7、微软运行组件、Tcl/Tk 及其依赖的原始声明见 Desktop/LICENSE.txt、
+本目录 tcl-license.terms、tk-license.terms、Studio/licenses/Python-NOTICES.txt 和 Windows-NOTICES.txt。
+各 Python 库内的许可随原包保留，路径相对于 Desktop/Lib/site-packages。
+NumPy 2.5.3      numpy-2.5.3.dist-info/licenses/
+SciPy 1.18.1     scipy-1.18.1.dist-info/LICENSE.txt
+Pillow 12.3.0    pillow-12.3.0.dist-info/licenses/
+pydicom 3.0.2    pydicom-3.0.2.dist-info/licenses/
+Python 运行时按需精简。pydicom 初始化已移除自动装载示例的入口，未打包测试影像。

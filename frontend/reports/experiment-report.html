@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>批量剂量对照 · LatticeMC Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eff4f7;color:#254456;font:14px/1.6 "Microsoft YaHei UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1460px,95%);margin:24px auto 50px}header,section{border-radius:14px;padding:21px 25px;margin:0 0 18px;background:white;border:1px solid #d8e4ec}
+header{background:#123648;color:white;border:0}h1,h2,p{margin:0}h1{font-size:24px;margin:6px 0 10px;overflow-wrap:anywhere}h2{font-size:18px;color:#153346}
+header small{color:#9fe0d3;font-size:13px;letter-spacing:.07em}
+header p{color:#d3e6ed}.head,.filters,.stats{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.head{justify-content:space-between}.stats{margin:14px 0 0;gap:8px 27px}.stats b{font-size:19px;color:#fff;margin-right:6px}
+button,select{font:inherit;padding:7px 10px;border-radius:7px;border:1px solid #c2d1da;background:white;color:#16465d;max-width:100%}
+button{cursor:pointer;color:#006e67;font-weight:600}label{display:flex;align-items:center;gap:7px;font-size:13px;color:#526d7d;max-width:100%}
+.filters{margin:13px 0 7px}.muted,small{color:#5b7381;font-size:13px}.muted{margin:6px 0}.wrap{overflow:auto;max-height:580px;margin:9px -6px 0}
+table{border-collapse:collapse;white-space:nowrap;text-align:right;width:100%;font-size:13px}
+td,th{padding:10px 12px;border-bottom:1px solid #e0e9ee}th{position:sticky;top:0;background:#f2f7fa;z-index:1;color:#4a6677;font-weight:500}
+th:first-child,td:first-child,td:nth-child(2),th:nth-child(2){text-align:left}
+small{display:block}tr:hover td{background:#f2f8f8}.track{min-width:118px;background:#e7edf1;display:block;height:7px;border-radius:6px}
+.track i{display:block;height:100%;border-radius:6px;background:#0c887c}.track.cpu i{background:#597eca}
+td.cpu,td.gpu{font-weight:600}.cpu{color:#345aaf}.gpu{color:#007266}.partial{color:#a44c16}summary{cursor:pointer;font-weight:600}
+details{margin-top:12px;padding-top:10px;border-top:1px solid #e3eaef}
+@media print{body{background:white}main{width:100%;margin:0}button{display:none}header{background:white;color:#123648}header p,header small,.stats b{color:#123648}.wrap{max-height:none;overflow:visible}td,th{padding:4px;font-size:9px}section{padding:6px}tr{break-inside:avoid}}
+@media(max-width:750px){header,section{padding:15px}h1{font-size:20px}.filters{gap:8px}.filters label{width:100%;justify-content:space-between}select{max-width:76%}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="head"><small>LatticeMC Studio　/　批量实验 · 科研对照</small><button onclick="window.print()">打印当前视图</button></div>
+<h1 id="title"></h1>
+<p id="meta"></p><div class="stats" id="stats"></div>
+</header>
+<section id="ideal" hidden>
+<div class="head"><h2>理想圆束 · 独立完整复算</h2><b id="idealDecision"></b></div>
+<p class="muted" id="idealNote"></p>
+<div class="wrap" id="idealScores"></div>
+<p id="idealLimits" class="partial"></p>
+</section>
+<section>
+<div class="head"><h2>方案与网格比较</h2><span id="units" class="muted"></span></div>
+<div class="filters">
+<label>病例<select id="case"></select></label>
+<label>指标<select id="metric"></select></label>
+<label>区域<select id="region"></select></label>
+<label>引擎<select id="arm"><option value="">全部</option><option value="gpu">GPU</option><option value="cpu">CPU（Geant4）</option></select></label>
+</div>
+<p class="muted" id="method"></p>
+<div id="compare" class="wrap"></div>
+<p class="muted">各行分别汇总相同病例、方案、网格和计算条件下的重复实验。柱长表示当前筛选结果中的相对大小。指标缺失时留空。局部统计只含已覆盖部分。</p>
+<details><summary>逐次读数与批次误差</summary><div id="individual" class="wrap"></div></details>
+</section>
+<section>
+<h2>计算与资源记录</h2>
+<p class="muted">任务用时累加各次启动，包含分段核验，不计暂停等待和实验汇总。中断时丢失的耗时留空。进程内存为抽样驻留高水位，显存取各设备中最大整卡占用，包含其他进程。磁盘峰值为运行期间的抽样值。</p>
+<div class="wrap" id="resources"></div>
+</section>
+<section><h2>统计口径</h2>
+<p class="muted">剂量按每百万入射光子归一化。靶区及器官默认按质量加权，剂量分位数按体积计算。连线峰谷比取两球内采样峰值的均值除以球面间采样最小剂量，球对编号只在各自方案中有效。几何中点区另列。</p>
+<p class="muted">组间比较列出各组独立种子的算术平均值和均值标准误。单个种子无法给出重复间标准误。逐次连线峰谷比误差以已选峰谷位置为条件。分段自适应试验按停止上限分组，逐次明细列实际光子数。计划和实际光子数均按每个计算端分别统计。</p>
+<p class="muted">这是本机科研计算的描述性汇总。正式算法验收需另按预先锁定的区域和独立种子进行配对分析。结果未经临床验证。</p>
+</section>
+</main>
+<script id="data" type="application/json">@@DATA@@</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),D=JSON.parse($('data').textContent);
+const metrics={mean_uGy_per_million:'平均剂量',volume_mean:'体积平均剂量',d2:'D2',d50:'D50',d95:'D95',d98:'D98',
+  core_mid_ratio:'核心 / 中点区',pvdr:'连线峰谷比',line_peak:'连线峰值均值',line_valley:'连线谷值',max_gradient:'最大绝对梯度'};
+const coverage={full:'完整',partial:'局部',unscored:'未计分',unresolved:'采样不足',incomplete:'覆盖不足'};
+const device=a=>a==='gpu'?'GPU':'CPU（Geant4）';
+const format=v=>Number.isFinite(v)?Number(v.toPrecision(5)).toString():'—';
+const memory=v=>Number.isFinite(v)?(v/1048576).toFixed(1)+' MiB':'—';
+function make(tag,value,cls){
+  const x=document.createElement(tag);if(value!=null)x.textContent=value;if(cls)x.className=cls;return x;
+}
+function table(id,cols){
+  const t=make('table'),row=t.createTHead().insertRow();
+  for(const c of cols)row.append(make('th',c));
+  $(id).replaceChildren(t);
+  return t.createTBody();
+}
+function cell(row,value,cls){
+  const td=row.insertCell();if(cls)td.className=cls;
+  if(value instanceof Node)td.append(value);else td.textContent=value??'—';
+  return td;
+}
+function title(row,q){
+  const v=D.templates[q.template];
+  const td=cell(row,v.name+' · v'+v.revision);
+  td.append(make('small',v.case_id+'　'+v.spacing_mm.join(' × ')+' mm'));
+  td.title=v.sha256;
+  return td;
+}
+function site(t,s){
+  const name=s.owner==null?'全部靶区':t.coverage.find(x=>x.owner===s.owner)?.label||'靶区 '+(s.owner+1);
+  return ['group','line','ratio'].includes(s.role)?name+' · '+s.name:s.name;
+}
+function comparison(q){
+  $('ideal').hidden=false;
+  const decision={improved:'主指标改善',worse:'主指标退化',violations:'未通过逐项约束',unresolved:'无法区分'};
+  const metric={core_cv:'球核 CV',direction_gap:'方向差',peak_cv:'峰值 CV',core_mean:'球核均值',pvdr:'PVDR',mean:'均值',d95:'D95',d2:'D2',peak_p10:'峰值 P10',valley_p90:'谷值 P90'};
+  const text=(k,v,change=false)=>!Number.isFinite(v)?'—':
+    ['core_cv','direction_gap','peak_cv'].includes(k)?(100*v).toFixed(3)+(change?' 个百分点':'%'):format(v);
+  const span=(k,e)=>e?e.interval.map(v=>text(k,v,true)).join(' 至 '):'—';
+  $('idealDecision').textContent=decision[q.decision];
+  const info=['每组 '+q.photons_per_plan.toLocaleString('zh-CN')+' 光子',q.segments+' 对独立段',
+              '剂量 '+q.unit,'未核验设备可达性'];
+  if(q.paired)info.push('各靶区中最差的'+metric[q.objective]+'差值 95% 区间为 '+span(q.objective,q.paired.primary));
+  if(q.reason)info.push(q.reason);
+  $('idealNote').textContent=info.join('　·　');
+  if(!q.baseline)return;
+  const t=table('idealScores',['结构','指标','原方案','入围方案','候选减原方案','配对 95% 区间']);
+  for(const group of ['targets','organs'])q.baseline[group].forEach((a,i)=>{
+    const b=q.candidate[group][i];
+    const changes=group==='targets'&&q.paired?.targets.find(x=>x.index===a.index)?.changes;
+    for(const k in metric){
+      if(!Number.isFinite(a[k]))continue;
+      const r=t.insertRow();
+      const failed=q.violations.some(x=>x.index===a.index&&x.label===a.label&&k===x.field);
+      for(const y of [a.label,metric[k],text(k,a[k]),text(k,b[k]),text(k,b[k]-a[k],true),span(k,changes?.[k])])cell(r,y,failed?'partial':'');
+    }
+  });
+  if(q.violations.length)$('idealLimits').textContent='未通过约束的指标为 '+q.violations.map(x=>x.label+' '+metric[x.field]).join('、')+'。';
+  if(q.paired)$('ideal').append(make('small',q.paired.draws.toLocaleString('zh-CN')+' 次配对重抽样，每次重新定位峰和谷。各区间单独解释，未估计的区间以横线表示。','muted'));
+}
+if(D.influence)comparison(D.influence);
+const cases=[...new Set(D.templates.map(v=>v.case_id))];
+$('title').textContent=D.name;
+$('meta').textContent=D.id+'　·　'+(D.spec.adaptive?'自适应停止':'固定包数')+'　·　'+({standard:'标准',compact:'精简',full:'完整研究'}[D.spec.storage])+'保存';
+for(const [value,label] of [[cases.length,'病例'],[new Set(D.templates.map(v=>v.sha256)).size,'方案版本'],[D.groups.length,'对照组合'],[D.spec.seeds.length,'重复种子'],[D.runs.length,'已核验任务']]){
+  const el=make('span');el.append(make('b',value),label);$('stats').append(el);
+}
+for(const k of cases)$('case').add(new Option(k,k));
+for(const [key,name] of Object.entries(metrics))$('metric').add(new Option(name,key));
+if(D.spec.engine!=='pair'){$('arm').value=D.spec.engine;$('arm').disabled=true}
+function draw(reset){
+  const selected=$('case').value,arm=$('arm').value,k=$('metric').value;
+  const valid=q=>D.templates[q.template].case_id===selected;
+  const list=[];
+  for(const g of D.groups.filter(valid)){
+    for(const s of g.scores){
+      if((!arm||s.arm===arm)&&s.metrics[k]){
+        const name=site(D.templates[g.template],s);
+        list.push({g,s,m:s.metrics[k],name});
+      }
+    }
+  }
+  const region=$('region');
+  if(reset){
+    region.replaceChildren(new Option('全部区域',''));
+    for(const label of new Set(list.map(q=>q.name)))region.add(new Option(label,label));
+    const first=list.find(q=>q.s.role==='GTV');
+    if(first)region.value=first.name;
+    else if(region.options.length>1)region.selectedIndex=1;
+  }
+  const picked=list.filter(q=>!region.value||q.name===region.value);
+  const scale=picked.reduce((v,q)=>Math.max(v,q.m.mean||0),0)||1;
+  $('units').textContent=['core_mid_ratio','pvdr'].includes(k)?'无量纲':'µGy / 10⁶ 入射光子'+(k==='max_gradient'?' / mm':'');
+  $('method').textContent='均值标准误取各重复读数的样本标准差除以重复数的平方根。有效种子不足时不补零。';
+  const multiMethod=D.spec.flights.length>1;
+  const columns=['方案 / 间距','统计区域','引擎',...(multiMethod?['追踪']:[])];
+  const body=table('compare',[...columns,'每次包数 / 计划光子','有效种子','相对大小',metrics[k],'均值标准误']);
+  if(!picked.length)cell(body.insertRow(),'该方案没有可用的统计区域。').colSpan=columns.length+5;
+  const per=table('individual',[...columns,'种子','实际包数 / 光子',metrics[k],'批次标准误','任务编号']);
+  const tracking={standard:'标准追踪',woodcock:'Woodcock',walk:'同材料加速',hybrid:'综合加速',grouped:'综合加速 · 优化调度'};
+  function flight(g,a){
+    const name=tracking[g.flight]||g.flight;
+    return a==='cpu'?(D.spec.flights.length>1?'配对 '+name:'—'):name;
+  }
+  function regionInfo(row,name,s){
+    const td=cell(row,name),status=s.coverage_state;
+    if(status!=='full')td.append(make('small',(coverage[status]||status)+(s.coverage==null?'':' · '+(100*s.coverage).toFixed(2)+'%'),'partial'));
+  }
+  const runs=new Map();
+  const code=g=>[g.template,g.packets,g.flight].join('/');
+  for(const q of D.runs.filter(valid)){
+    if(!runs.has(code(q)))runs.set(code(q),[]);
+    runs.get(code(q)).push(q);
+  }
+  for(const {g,s,m,name} of picked){
+    const row=body.insertRow();title(row,g);regionInfo(row,name,s);
+    cell(row,device(s.arm),s.arm);if(multiMethod)cell(row,flight(g,s.arm));const budget=cell(row,g.packets+' 包');
+    const t=D.templates[g.template],n=g.packets*t.nominal;
+    budget.append(make('small',n.toLocaleString('zh-CN')+' 光子 / 次'),make('small',(g.seeds.length*n).toLocaleString('zh-CN')+' 光子合计'));
+    const sample=t.samples?.find(x=>x.packets===g.packets);
+    if(sample)budget.append(make('small','目标 '+sample.requested_photons.toLocaleString('zh-CN')+
+      (D.spec.budget.basis==='all_seeds'?'（合计）':'（每次）')));
+    cell(row,m.n+' / '+g.seeds.length);
+    const track=make('span',null,'track '+s.arm),fill=make('i');fill.style.width=(100*(m.mean||0)/scale)+'%';track.append(fill);
+    cell(row,track);cell(row,format(m.mean));cell(row,format(m.se));
+    for(const q of runs.get(code(g))){
+      const score=q.scores.find(i=>i.score_id===s.score_id&&i.arm===s.arm);
+      const tr=per.insertRow();title(tr,q);regionInfo(tr,name,s);
+      cell(tr,device(s.arm),s.arm);if(multiMethod)cell(tr,flight(q,s.arm));cell(tr,q.seed);cell(tr,q.actual_packets+' 包').append(make('small',q.photons.toLocaleString('zh-CN')+' 光子'));
+      cell(tr,format(score[k]));cell(tr,format(['pvdr','mean_uGy_per_million','core_mid_ratio'].includes(k)?score.se:null));cell(tr,q.job);
+    }
+  }
+  const cost=table('resources',['方案 / 间距','种子','实际包数','停止','任务用时 / s','输运 / s','进程内存','整卡显存','磁盘峰值','结果大小']);
+  for(const q of D.runs.filter(valid)){
+    const row=cost.insertRow();title(row,q);cell(row,q.seed);cell(row,q.actual_packets);
+    cell(row,{fixed:'固定',limit:'达到上限',precision:'精度达标'}[q.stop]);cell(row,format(q.cost.wall_s));
+    for(const key of ['transport_s','rss_bytes']){
+      const td=row.insertCell();
+      for(const [a,v] of Object.entries(q.arms)){
+        const el=make('div',device(a)+' '+(key==='rss_bytes'?memory(v[key]):format(v[key])),a);el.title=v.device;
+        td.append(el);
+      }
+    }
+    cell(row,memory(q.cost.device_peak_bytes));cell(row,memory(q.cost.disk_peak_bytes));cell(row,memory(q.cost.disk_bytes));
+  }
+}
+for(const id of ['case','metric','region','arm'])$(id).addEventListener('change',()=>draw(id!=='region'));
+draw(true);
+</script>
+</body></html>

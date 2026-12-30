@@ -1,0 +1,258 @@
+--- a/rt_evidence.py
++++ b/rt_evidence.py
+@@ -287,58 +287,10 @@
+                          (["incomplete_evidence"] if blocked else []))
+ 
+ 
+-def example():
+-    """Mathematical fixtures only, never presented as device data or limits."""
+-    model = dict(alias="DEMO", revision="synthetic-1", nominal_mv=6, mode="standard", sad_mm=1000,
+-                 source=dict(kind="spectrum", sha256=_hash("synthetic-source"), plane_mm=300,
+-                             spot_sigma_mm=0.8, counted="incident"),
+-                 components=dict(target="in_source", primary="in_source", filter="in_source",
+-                                 jaws="modeled", mlc="modeled"),
+-                 geometry=dict(jaw_plane_mm=400, leaf_plane_mm=500, bank="MLCX",
+-                               leaf_edges_mm=[-50, -25, 0, 25, 50], jaw_transmission=0.001,
+-                               leaf_transmission=0.012, leaf_tip_radius_mm=80),
+-                 reference=dict(ssd_mm=900, depth_mm=100, field_mm=[100, 100], dose_medium="DOSE_TO_WATER"))
+-    model_sha = check_model(model)
+-    limits = {k: (2. if u == "percent" else .025 if u == "ratio" else .0002) for k, u in UNITS.items()}
+-    samples = []
+-    for n, subset in enumerate(SUBSETS):
+-        for stage, metrics in STAGES.items():
+-            if subset == "fit" and stage != "open":
+-                continue
+-            if stage not in ("open", "small", "dynamic"):
+-                continue
+-            for metric in metrics:
+-                x, y = {"pdd": ([10, 20, 50, 100, 200], [90., 100., 85., 72., 48.]),
+-                        "cross": ([-60, -45, 0, 45, 60], [3., 75., 100., 75., 3.]),
+-                        "inline": ([-60, -45, 0, 45, 60], [4., 74., 100., 74., 4.]),
+-                        "slit": ([1, 3, 5], [.02, .05, .09]),
+-                        "output": ([5, 10, 30], [.6, .8, .9]),
+-                        "gy_mu": ([0], [.01])}[metric]
+-                if stage == "small" and metric == "cross":
+-                    x = [v/10 for v in x]
+-                pred = y if metric != "gy_mu" else [1.e-13]
+-                data = [v*(1.+0.001*n) for v in y]
+-                # This deliberate outlier makes a failed independent test visible.
+-                if metric == "slit" and subset == "holdout":
+-                    data[-1] += .04
+-                width = 10 if stage == "small" else 100
+-                samples.append(dict(subset=subset, stage=stage, metric=metric, model_sha256=model_sha,
+-                              cohort=_hash(["demo", subset]), origin="synthetic", period="session",
+-                              measurement_sha256=_hash(["measured", subset, stage, metric]),
+-                              prediction_sha256=_hash(["simulated", subset, stage, metric]),
+-                              measurement=dict(x=x, y=data), prediction=dict(x=x, y=pred),
+-                              unit=UNITS[metric], prediction_unit="Gy/incident" if metric == "gy_mu"
+-                              else UNITS[metric], uncertainty=limits[metric]*.1, field_mm=[width, width],
+-                              depth_mm=100, detector_correction_sha256=_hash(["synthetic", stage])
+-                              if stage == "small" else None))
+-    return dict(schema=SCHEMA, origin="synthetic", model=model, limits=limits, samples=samples)
+-
+-
+ def request(data):
+     """Stateless local analysis only. Neither a path nor an uploaded plan can run."""
+-    if data == {"action": "example"}:
+-        bundle = example()
+-        return dict(ok=True, bundle=bundle, review=evaluate(bundle))
++    if data == {"action": "template"}:
++        return dict(ok=True, bundle={'schema': 'lattice-head-review-1', 'origin': '', 'model': {'alias': '', 'revision': '', 'nominal_mv': None, 'mode': '', 'sad_mm': None, 'source': {'kind': '', 'sha256': '', 'plane_mm': None, 'spot_sigma_mm': None, 'counted': ''}, 'components': {'target': '', 'primary': '', 'filter': '', 'jaws': '', 'mlc': ''}, 'geometry': {'jaw_plane_mm': None, 'leaf_plane_mm': None, 'bank': '', 'leaf_edges_mm': [None], 'jaw_transmission': None, 'leaf_transmission': None, 'leaf_tip_radius_mm': None}, 'reference': {'ssd_mm': None, 'depth_mm': None, 'field_mm': [None], 'dose_medium': ''}}, 'limits': {'pdd': None, 'cross': None, 'inline': None, 'output': None, 'slit': None, 'gy_mu': None, 'dvh': None, 'peak_valley': None}, 'samples': [{'subset': '', 'stage': '', 'metric': '', 'model_sha256': '', 'cohort': '', 'origin': '', 'period': '', 'measurement_sha256': '', 'prediction_sha256': '', 'measurement': {'x': [None], 'y': [None]}, 'prediction': {'x': [None], 'y': [None]}, 'unit': '', 'prediction_unit': '', 'uncertainty': None, 'field_mm': [None], 'depth_mm': None, 'detector_correction_sha256': None}]})
+     check(type(data) is dict and set(data) == {"action", "contents"} and
+           data["action"] == "review" and type(data["contents"]) is str,
+           "只支持本地研究数据核验。")
+--- a/rt_machine.py
++++ b/rt_machine.py
+@@ -103,55 +103,3 @@
+ def geometry(beam, frame):
+     return ([frame[k] for k in ANGLES]+[frame[k+"_delta"] for k in ANGLES]+
+             [beam["sad_mm"], *rt_plan._POSE[beam["position"]]])
+-
+-
+-def example_plan():
+-    """Build a synthetic DICOM dataset and feed it through the production reader."""
+-    from pydicom.dataset import Dataset
+-    from pydicom.uid import RTPlanStorage
+-
+-    def item(**values):
+-        d = Dataset()
+-        for key, value in values.items():
+-            setattr(d, key, value)
+-        return d
+-
+-    def make(no, angles, weights, direction, mlc=None):
+-        devices = [item(RTBeamLimitingDeviceType=axis, NumberOfLeafJawPairs=1)
+-                   for axis in ("ASYMX", "ASYMY")]
+-        if mlc:
+-            devices.append(item(RTBeamLimitingDeviceType=mlc, NumberOfLeafJawPairs=20,
+-                                LeafPositionBoundaries=list(range(-50, 51, 5))))
+-        cps = []
+-        for i, (g, w) in enumerate(zip(angles, weights)):
+-            shift = 18*math.sin(i*1.4) if mlc else 0
+-            field = {"ASYMX": [-45+shift/3, 45+shift/3], "ASYMY": [-40, 40]}
+-            if mlc:
+-                widths = [max(0, 27-0.40*(k-9.5)**2+5*math.cos(k*.7+i)) for k in range(20)]
+-                centres = [shift+6*math.sin(k*.55+i) for k in range(20)]
+-                field[mlc] = [round(c+side*r, 5) for side in (-1, 1)
+-                              for c, r in zip(centres, widths)]
+-            pos = [item(RTBeamLimitingDeviceType=k, LeafJawPositions=a) for k, a in field.items()]
+-            cps.append(item(ControlPointIndex=i, CumulativeMetersetWeight=w,
+-                            GantryAngle=g, GantryRotationDirection=direction if i+1 < len(angles) else "NONE",
+-                            BeamLimitingDeviceAngle=20 if mlc else 0,
+-                            BeamLimitingDeviceRotationDirection="NONE", PatientSupportAngle=0,
+-                            PatientSupportRotationDirection="NONE", IsocenterPosition=[0, 0, 0],
+-                            NominalBeamEnergy=6, BeamLimitingDevicePositionSequence=pos))
+-        return item(BeamNumber=no, BeamType="DYNAMIC" if mlc else "STATIC",
+-                    RadiationType="PHOTON", PrimaryDosimeterUnit="MU", SourceAxisDistance=1000,
+-                    PrimaryFluenceModeSequence=[item(FluenceMode="STANDARD")],
+-                    BeamLimitingDeviceSequence=devices, ControlPointSequence=cps,
+-                    NumberOfControlPoints=len(cps), FinalCumulativeMetersetWeight=100)
+-
+-    beams = [make(1, [250, 290, 330, 350, 10, 50, 90, 110],
+-                  [0, 12, 33, 47, 47, 68, 91, 100], "CW", "MLCX"),
+-             make(2, [90]*5, [0, 20, 40, 75, 100], "NONE", "MLCY"),
+-             make(3, [0, 0], [0, 100], "NONE")]
+-    refs = [item(ReferencedBeamNumber=i, BeamMeterset=mu) for i, mu in ((1, 260), (2, 90), (3, 50))]
+-    group = item(FractionGroupNumber=1, NumberOfFractionsPlanned=1, NumberOfBeams=3,
+-                 ReferencedBeamSequence=refs)
+-    ds = item(SOPClassUID=RTPlanStorage, Modality="RTPLAN", RTPlanGeometry="PATIENT",
+-              PatientSetupSequence=[item(PatientSetupNumber=1, PatientPosition="HFS")],
+-              BeamSequence=beams, FractionGroupSequence=[group])
+-    return rt_plan.parse(ds, ct_position="HFS")
+--- a/rt_water.py
++++ b/rt_water.py
+@@ -20,10 +20,6 @@
+ 
+ def _source(app, ref):
+     check(type(ref) is dict, "请选择计划。")
+-    if ref == {"demo": True} and ref["demo"] is True:
+-        import rt_machine
+-        data = rt_machine.example_plan()
+-        return data, hashlib.sha256(st.canonical(data)).hexdigest(), True, []
+     check(set(ref) == {"case_id", "bundle", "plan"}, "请选择本机已导入的医院计划。")
+     import layout_api
+     import geometry as geo
+@@ -128,7 +124,7 @@
+     def status(self):
+         with self.app.lock:
+             return dict(ok=True, busy=self.busy, task=self.task.copy() if self.task else None,
+-                        ready=self.app.environment["state"] == "ready",
++                        ready=self.app.environment["state"] == "ready", gpu=self.app.environment.get("gpu",True),
+                         other=bool(self.app.active or self.app.experiments.key
+                                    or getattr(getattr(self.app,"influence",None),"busy",False)
+                                    or self.app.picker["state"] == "open"))
+@@ -172,7 +168,8 @@
+                   not getattr(getattr(app,"influence",None),"busy",False) and
+                   not app.stopping.is_set() and app.picker["state"] != "open",
+                   "请先完成或取消当前任务。")
+-            check(app.environment["state"] == "ready", "请先检查计算环境。")
++            import compute_access
++            compute_access.require(app.environment,data["engine"])
+             # Verify selection synchronously, then compile once on the worker.
+             from rt_delivery import select
+             plan, sha, demo = _plan(app, data["ref"])
+--- a/ui/home/index.html
++++ b/ui/home/index.html
+@@ -616,7 +616,7 @@
+   <div class="hr-actions">
+     <button id="hrChoose" type="button" class="primary"><svg class="ico" aria-hidden="true"><use href="#i-in"></use></svg>导入核验包</button>
+     <input type="file" id="hrFile" accept=".json,application/json" hidden>
+-    <button id="hrExample" type="button">查看示例</button>
++    
+     <button id="hrTemplate" type="button">下载模板</button>
+     <button id="hrSave" type="button" disabled><svg class="ico" aria-hidden="true"><use href="#i-out"></use></svg>导出核验报告</button>
+   </div>
+@@ -1079,7 +1079,7 @@
+  </div>
+  <div class="dialog-body">
+    <div class="info-box"><b id="envState"></b><p id="envInfo" class="path"></p></div>
+-   <p class="sub">环境检查不会运行正式模拟。首次使用或程序更新后，启动任务可能需要额外时间编译。</p>
++   <p class="sub">计算使用 WSL2 和 Ubuntu 24.04。检查期间仍可浏览。</p>
+    <p id="envError" class="error" role="alert" hidden></p>
+  </div>
+  <div class="dialog-foot">
+--- a/ui/hospital/head-review.js
++++ b/ui/hospital/head-review.js
+@@ -82,11 +82,11 @@
+     const job=serial;
+     try{
+       if(file&&(!file.size||file.size>800000))throw Error('请选择不超过 800 KB 的核验包。');
+-      const arg=file?{action:'review',contents:await file.text()}:{action:'example'};
++      const arg=file?{action:'review',contents:await file.text()}:{action:'template'};
+       if(job!==serial||!panel.open)return;
+       const resp=await request('beam-evidence',arg);
+       if(job!==serial||!panel.open)return;
+-      if(template)download(resp.bundle,'LatticeMC-head-synthetic-template');
++      if(template){download(resp.bundle,'LatticeMC-head-template');clear('已请求下载空白模板。请确认文件已保存，再按实验记录填写。');return;}
+       render(resp.review);
+     }catch(e){
+       if(job!==serial||!panel.open)return;
+@@ -96,7 +96,7 @@
+   function bind(handler){
+     request=handler;
+     document.getElementById('wlReview').onclick=()=>{
+-      clear('选择匿名 JSON 核验包。可先看合成示例，核验数据只用于本次查看。');
++      clear('选择匿名 JSON 核验包。核验数据只用于本次查看。');
+       panel.showModal();
+     };
+     panel.onclose=()=>clear('');
+@@ -104,7 +104,7 @@
+     el('Choose').onclick=()=>el('File').click();
+     el('File').onchange=()=>{const f=el('File').files[0];if(f)read(f);};
+     el('Template').onclick=()=>read(null,true);
+-    el('Example').onclick=()=>read(null);
++
+     el('Save').onclick=()=>{if(report)download(report,'LatticeMC-head-review-'+report.bundle_sha256.slice(0,12));};
+   }
+   return {bind};
+--- a/ui/hospital/water-lab.js
++++ b/ui/hospital/water-lab.js
+@@ -76,8 +76,8 @@
+   async invoke(fn){try{await fn(this);}catch(e){if(this.current())reportError(e);}}
+   api(action,data={},binary=false){return request('linac',{action,...data},binary);}
+   async open(caseId,selected,group,beam){
+-    this.refs=[{demo:true}];
+-    const labels=['合成示例 · 三种射束'];
++    this.refs=[];
++    const labels=[];
+     if(caseId){
+       const catalog=await request('hospital',{action:'catalog',case_id:caseId});
+       if(!this.current())return;
+@@ -89,7 +89,7 @@
+     }
+     if(!labels.length){this.noPlan=true;this.controls();return;}
+     fill('Plan',labels,v=>v);
+-    const ix=selected?this.refs.findIndex(p=>p.bundle===selected.bundle&&p.plan===selected.plan):Math.min(1,this.refs.length-1);
++    const ix=selected?this.refs.findIndex(p=>p.bundle===selected.bundle&&p.plan===selected.plan):0;
+     if(ix<0)throw Error('当前计划已改变，请重新选择。');
+     el('Plan').value=ix;
+     await this.load(group,beam);
+@@ -230,7 +230,9 @@
+   stop(){cancelAnimationFrame(this.raf);this.raf=null;text('Play','播放');}
+   controls(){
+     const s=this.status,job=s?.task,busy=!!s?.busy||this.submitting;
+-    const canStart=this.delivery&&s?.ready&&!s.other&&!busy;
++    const missingGpu=s?.gpu===false&&el('Engine').value!=='cpu';
++    const canStart=this.delivery&&s?.ready&&!s.other&&!busy&&!missingGpu;
++    for(const o of el('Engine').options)o.disabled=o.value!=='cpu'&&s?.gpu===false;
+     el('Plan').disabled=busy||!el('Plan').options.length;
+     el('Group').disabled=busy||!el('Group').options.length;
+     for(const k of lockable)el(k).disabled=busy||!this.beams.length;
+@@ -240,7 +242,7 @@
+     show('Progress',!!s?.busy);el('Progress').value=job?.progress||0;
+     const label=this.submitting?'正在提交…':s?.busy?job.detail:
+       this.noPlan&&!this.resultTab?'请先导入带控制点的 RTPLAN。仍可查看历史记录。':
+-      s?.other?'请先完成工作台当前任务':!s?.ready?'请先等计算环境就绪':
++      s?.other?'请先完成工作台当前任务':!s?.ready?'请先等计算环境就绪':missingGpu?'GPU 未就绪，请选择 CPU':
+       job&&job.id===this.tracking?job.detail:'300 mm 水箱 · 仅研究用';
+     text('Status',label+(job?.cleanup_warning?' '+job.cleanup_warning:''));
+   }
+@@ -377,7 +379,7 @@
+     if(session){session.stop();clearInterval(session.timer);session=null;}
+   });
+   on('Close','click',()=>dialog.close());
+-  on('Plan','change',s=>s.load());on('Group','change',s=>s.group());
++  on('Engine','change',s=>s.controls());on('Plan','change',s=>s.load());on('Group','change',s=>s.group());
+   on('Beam','change',s=>s.preview(true));on('View','change',s=>s.choose());
+   on('Spectrum','change',s=>s.preview(false));on('Play','click',s=>s.play());
+   on('Slider','input',s=>{s.stop();s.draw();});

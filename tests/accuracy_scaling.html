@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>剂量偏差与光子数 · 晶格放疗科研基准</title>
+<style>
+:root{color-scheme:light;--ink:#172e3b;--soft:#526774;--ok:#006b60;--edge:#d6e2e4;--blue:#28519b;--amber:#945100;--danger:#b0283f}
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6f6;color:var(--ink);font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1190px;margin:auto;padding:38px 28px 60px}
+header{border-top:4px solid var(--ok);padding:20px 0 8px}
+h1,h2,p{margin:0}h1{font-size:clamp(27px,4vw,39px);letter-spacing:-.04em}h2{font-size:20px}
+small,p,.muted{color:var(--soft)}small{font-weight:600;letter-spacing:.05em}
+header p{margin-top:6px}section{margin-top:22px;border:1px solid var(--edge);border-radius:14px;background:white;padding:22px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.stats div+div{padding-left:20px;border-left:1px solid var(--edge)}
+strong{font-size:28px;line-height:1.3;font-weight:650;display:block;margin:6px 0}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 10px}
+button{font:inherit;cursor:pointer;padding:8px 15px;border-radius:8px;border:1px solid var(--edge);background:white;color:var(--ink)}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:white}
+button:focus-visible{outline:3px solid #5e9eb6;outline-offset:2px}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--soft);margin:16px 0 8px}
+.legend i{display:inline-block;vertical-align:middle;margin-right:6px;width:17px;height:4px;background:#98a6b4}
+.legend .new{background:var(--blue)}.legend .band{background:#dcf3eb;height:13px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:14px}
+th,td{padding:12px 11px;text-align:right;border-bottom:1px solid #e6edee}
+th{font-size:13px;font-weight:600;color:var(--soft);background:#f6f9f9}
+td:first-child,th:first-child,td:nth-child(2),th:nth-child(2){text-align:left}
+td.chart{width:40%;min-width:260px;padding:0 8px}svg{display:block;width:100%;height:48px}
+.pass{color:var(--ok)}.inconclusive,.unavailable{color:var(--amber)}.fail{color:var(--danger)}
+.note{font-size:13px;margin-top:14px}#trend{margin-top:16px}footer{padding:24px 2px;color:var(--soft);font-size:13px}
+@media(max-width:700px){main{padding:20px 12px}section{padding:15px}.stats{grid-template-columns:1fr;gap:12px}.stats div+div{padding:12px 0 0;border:0;border-top:1px solid var(--edge)}strong{font-size:24px}}
+@media print{body{background:white}main{padding:0}section{break-inside:avoid}button[aria-pressed=false]{display:none}th,td{font-size:11px;padding:7px 4px}}
+</style></head>
+<body><main>
+<header><small>晶格放疗 · 蒙特卡罗算法科研对照</small>
+<h1>光子数增加后，剂量差有多确定？</h1>
+<p id="context"></p></header>
+<section class="stats" aria-label="全体模复核结论" id="stats"></section>
+<nav aria-label="选择体模" id="scenes"></nav>
+<section aria-live="polite">
+<h2 id="geometry"></h2>
+<div class="legend"><span><i></i>首轮</span><span><i class="new"></i>独立复核</span><span><i class="band"></i>容差带</span><span>点为相对差，横线为 95% 置信区间，竖线为零</span></div>
+<div class="scroll"><table><thead><tr><th>追踪方式</th><th>区域</th><th id="range"></th><th>复核差值</th><th>复核区间</th><th>结论</th></tr></thead><tbody id="results"></tbody></table></div>
+<p class="note">相对差按试验端与 Geant4 的均值之差除以 Geant4 均值计算。双侧 95% 区间完整落在容差带内才通过。跨界时证据不足，完整位于同侧带外时超限。</p>
+</section>
+<section><h2>相同种子下的统计波动</h2><p id="method"></p>
+<div class="scroll"><table id="trend"></table></div>
+<p class="note">每列显示配对相对差的标准误，单位为百分点。各列复用同一组种子的前若干批数据，不能视为独立重复。最后一列为全部样本的标准误除以最短前缀的标准误。</p>
+</section>
+<section id="spatialSection" hidden>
+<h2>体素差异与统计波动</h2>
+<p>同一区域内逐体素比较两端的平均剂量场。数值越小，剂量场越接近。</p>
+<div class="scroll"><table><thead><tr><th>追踪方式</th><th>区域</th><th>首轮差异</th><th>首轮噪声估计</th><th>复核差异</th><th>复核噪声估计</th></tr></thead><tbody id="spatialRows"></tbody></table></div>
+<p class="note">差异取体素差值的均方根，噪声根据同一体素在独立种子间的配对方差估计，两者均除以该区域 Geant4 剂量的均方根。两列接近时，统计波动可能解释较大部分差异。仍需更多独立样本才能检验较小的系统偏差。</p>
+</section>
+<section id="interfaceSection" hidden>
+<h2>材料交界面</h2>
+<p>沿 X 轴在每个界面的两侧分别取一层 2.5 mm 体素，Y 和 Z 均取 ±40 mm。</p>
+<div class="scroll"><table><thead><tr><th>追踪方式</th><th>界面位置</th><th>材料</th><th>复核差异</th><th>95% 区间</th><th>偏高 / 偏低种子数</th></tr></thead><tbody id="slabs"></tbody></table></div>
+<p class="note">逐个界面查看差异方向是否重复。区间未做多重比较校正，这些位置仅供排查，不影响主指标判断。材料密度低时，少量沉积会带来较大的剂量波动。</p>
+</section>
+<footer>全部体模均由程序生成。GTV、晶格球核心和几何近邻中点分别判断。中点未搜索实际剂量谷值。这里仅报告区域均值和抽样波动，不能据此推断临床精度或每个体素的准确性。</footer>
+</main>
+<script>
+"use strict";
+const data=/*DATA*/null;
+const el=id=>document.getElementById(id);
+const num=(v,d=3)=>v==null?"—":v.toFixed(d);
+const pct=v=>v==null?"—":(v>0?"+":"")+num(v)+"%";
+const frac=v=>v==null?"—":num(v*100,1)+"%";
+const median=a=>{const b=a.filter(v=>v!=null).sort((x,y)=>x-y), n=b.length;return n?(b[(n-1)>>1]+b[n>>1])/2:null};
+function bar(first,last,max) {
+  const scale=x=>150+144*x/max;
+  const render=(m,y,c)=>m.ci95_pct?
+    `<line x1="${scale(m.ci95_pct[0])}" y1="${y}" x2="${scale(m.ci95_pct[1])}" y2="${y}" stroke="${c}" stroke-width="3" stroke-linecap="round"/><circle cx="${scale(m.pct)}" cy="${y}" r="4" fill="${c}"/>`:"";
+  const tol=last.limit_pct;
+  return `<svg aria-hidden="true" viewBox="0 0 300 48" preserveAspectRatio="none">
+    <rect x="${scale(-tol)}" y="2" width="${288*tol/max}" height="44" rx="3" fill="#dcf3eb"/>
+    <path d="M150 2V46" stroke="#749188" stroke-dasharray="3 2"/>
+    ${render(first,16,"#98a6b4")}${render(last,32,"#28519b")}</svg>`;
+}
+function selectScene(key) {
+  for(const b of el("scenes").children)b.setAttribute("aria-pressed",String(b.dataset.key===key));
+  const s=data.scenes[key], rows=data.rows.filter(r=>r.scene===key);
+  const bound=Math.ceil(Math.max(3,...rows.flatMap(r=>[r.first,r.final].flatMap(m=>m.ci95_pct||[])).map(Math.abs)));
+  el("range").textContent="−"+bound+"%　至　+"+bound+"%";
+  el("geometry").textContent=s.label+"　"+s.shape.join(" × ")+"　·　"+s.spacing.join(" × ")+" mm";
+  el("results").innerHTML=rows.map(r=>{
+    const m=r.final,ci=m.ci95_pct?m.ci95_pct.map(pct).join(" 至 "):"不可用";
+    return `<tr><td>${r.arm}</td><td>${r.region} ±${m.limit_pct}%</td><td class="chart" title="首轮 ${pct(r.first.pct)}">${bar(r.first,m,bound)}</td><td>${pct(m.pct)}</td><td>${ci}</td><td class="${m.status}"><b>${r.status}</b></td></tr>`;
+  }).join("");
+  const extra=data.diagnostics?.[key];
+  el("spatialSection").hidden=!extra;
+  el("interfaceSection").hidden=!extra?.interfaces.length;
+  const rms=v=>v==null?"—":num(v,2)+"%";
+  el("spatialRows").innerHTML=(extra?.spatial||[]).filter(r=>r.reference==="Geant4").map(r=>
+    "<tr><td>"+[r.arm,r.region,rms(r.first.observed_pct),rms(r.first.noise_pct),rms(r.final.observed_pct),
+    rms(r.final.noise_pct)].join("</td><td>")+"</td></tr>").join("");
+  el("slabs").innerHTML=(extra?.interfaces||[]).map(r=>
+    "<tr><td>"+[r.arm,r.name,r.material,pct(r.pct),r.ci?r.ci.map(pct).join(" 至 "):"不可用",
+    r.positive+" / "+r.negative].join("</td><td>")+"</td></tr>").join("");
+  const headers=rows[0].trend.map(t=>`<th>${t.packets} 包</th>`).join("");
+  el("trend").innerHTML="<thead><tr><th>追踪方式</th><th>区域</th>"+headers+"<th>剩余比例</th></tr></thead><tbody>"+
+    rows.map(r=>`<tr><td>${r.arm}</td><td>${r.region}</td>${r.trend.map(m=>"<td>"+num(m.pct_se)+"</td>").join("")}<td>${frac(r.prefix_ratio)}</td></tr>`).join("")+"</tbody>";
+}
+el("context").textContent="每个体模、每端从 "+data.first.toLocaleString("zh-CN")+" 增至 "+data.final.toLocaleString("zh-CN")+" 个初级光子。两轮使用不同种子，全程核对配对入射样本。";
+const count=status=>data.rows.filter(r=>r.final.status===status).length;
+const good=count("pass"),fail=count("fail"),missing=data.rows.length-good-fail;
+el("stats").innerHTML=`<div><small>独立复核 · 全体模</small><strong>${good} / ${data.rows.length} 项通过</strong><p>${missing} 项未决，${fail} 项超限</p></div>
+<div><small>标准误中位比 · 复核 / 首轮</small><strong>${frac(median(data.rows.map(r=>r.se_ratio)))}</strong><p>按样本量平方根估计为 ${frac(data.expected)}</p></div>
+<div><small>相同种子 · 末批累计 / 最短前缀</small><strong>${frac(median(data.rows.map(r=>r.prefix_ratio)))}</strong><p>按样本量平方根估计为 ${frac(data.within)}</p></div>`;
+el("method").textContent="固定第二轮 "+data.study.seeds.length+" 组种子，逐步增加每组光子包数。仅完整的 "+data.study.packets+" 包参与最终判定。";
+for(const [key,info] of Object.entries(data.scenes)){
+  const b=document.createElement("button");b.type="button";b.textContent=info.label;b.dataset.key=key;
+  b.addEventListener("click",()=>selectScene(key));el("scenes").appendChild(b);
+}
+const wanted=location.hash.slice(1);
+selectScene(Object.keys(data.scenes).includes(wanted)?wanted:Object.keys(data.scenes)[0]);
+</script></body></html>

@@ -1,0 +1,45 @@
+LatticeMC Studio 学习与非商业科研许可 1.0
+Copyright (c) 2026 LatticeMC Studio contributors
+
+1. 适用范围
+
+本许可适用于 LatticeMC Studio 中著作权人有权按本许可提供的原创代码和文档（下称“原创部分”）。
+第三方代码、数据、参考能谱及另有许可标注的内容沿用各自条款，详见 NOTICE.md 和各文件的许可声明。
+
+2. 免费学习、教学与科研
+
+在遵守本许可的前提下，著作权人授予个人和机构全球范围内、在著作权保护期内有效的免费、非独占许可，
+允许为非商业学习、教学和科学研究下载、复制、安装、运行、研究、修改和编译原创部分。
+允许为上述目的免费分享原版或修改版的源码和编译产物，包括通过网络分发。
+分发时须保留版权和署名、附上本许可和适用的第三方声明，标明所做修改，并使原创部分继续适用本许可。
+
+允许发表论文、学位论文和研究成果。本许可不要求将独立形成的研究数据、图表和论文按本许可发布。
+正常的工资、学费、科研资助或期刊收费本身不决定用途是否商业化。
+
+3. 商业使用
+
+为获取商业利益而使用原创部分，须事先取得相应著作权人的书面授权。商业使用包括出售或出租软件、将其集成到商业产品、
+用其提供收费计算或其他有偿服务，以及为商业产品开发、验证或商业运营而在内部使用。
+是否属于商业使用取决于实际用途。即使软件本身免费、仅供内部使用或由高校、医院开展，上述商业活动仍需授权。
+商业授权申请可通过项目发布仓库的维护者转交，说明使用方、版本、用途和范围。授权以书面约定为准。
+
+4. 保留权利
+
+本许可不限制法律规定的无需许可即可行使的权利，也不限制第三方许可授予或要求保留的权利。
+为行使 LGPL 保障的权利，允许修改和替换相关库、重新组合或重新链接应用、为调试这些修改进行逆向工程，
+并可为此目的使用、复制和修改所附的重链接工具。其他未明确授予的权利由相应权利人保留。
+
+5. 研究用途和责任
+
+本软件尚未完成临床标定和验证，不能用于患者治疗决策。获得商业授权不代表获得临床使用许可。
+本软件按现状提供。在适用法律允许的范围内，著作权人不提供任何明示或暗示的担保，
+不对因使用或无法使用本软件而产生的损失承担责任。
+
+English summary (the Chinese terms above govern)
+
+Noncommercial study, teaching and research are free. You may use, modify, build and
+share the original project code and documentation free of charge for these purposes.
+Retain the copyright, license and applicable notices, and identify your changes.
+Commercial use, including commercial product development, integration and paid services,
+requires prior written permission from the copyright holder. Third-party terms remain
+unchanged. Provided as is for research. Do not use for patient treatment decisions.

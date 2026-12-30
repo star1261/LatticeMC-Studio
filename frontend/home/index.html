@@ -1,0 +1,1150 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="referrer" content="same-origin">
+<title>晶格放疗工作台 · LatticeMC Studio 0.15</title>
+<link rel="stylesheet" href="workbench.css">
+<link rel="stylesheet" href="layout.css">
+<link rel="stylesheet" href="workspace.css">
+<link rel="stylesheet" href="tps.css">
+<link rel="stylesheet" href="hospital.css">
+<link rel="stylesheet" href="evaluation.css">
+<link rel="stylesheet" href="analysis.css">
+<script defer src="ct-contours.js"></script>
+<script defer src="dose-overlay.js"></script>
+<script defer src="rt-geometry.js"></script>
+<script defer src="rt-field.js"></script>
+<script defer src="rt-dose.js"></script>
+<script defer src="rt-chart.js"></script>
+<link rel="stylesheet" href="water-lab.css">
+<script defer src="head-review.js"></script>
+<script defer src="water-profiles.js"></script>
+<script defer src="water-lab.js"></script>
+<script defer src="hospital.js"></script>
+<script defer src="layout-surface.js"></script>
+<script defer src="layout-view.js"></script>
+<script defer src="beam-paths.js"></script>
+<script defer src="beam-fraction.js"></script>
+<script defer src="beam-editor.js"></script>
+<link rel="stylesheet" href="influence.css">
+<script defer src="influence.js"></script>
+<script defer src="layout.js"></script>
+<script defer src="raw-dose.js"></script>
+<script defer src="live-trend.js"></script>
+<script defer src="workspace.js"></script>
+<script defer src="tps.js"></script>
+<script defer src="session-flow.js"></script>
+<script defer src="workflow.js"></script>
+<script defer src="eval-model.js"></script>
+<script defer src="dose-scene.js"></script>
+<script defer src="planes.js"></script>
+<script defer src="analysis.js"></script>
+<script defer src="eval-layout.js"></script>
+<script defer src="evaluation.js"></script>
+<script defer src="compute-policy.js"></script>
+  <script defer src="workbench.js"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="sprite">
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 3h18v18H3zM3 9h18M15 9v12"/></symbol>
+<symbol id="i-slices" viewBox="0 0 24 24"><path d="M3 3h18v18H3zM12 3v18M12 12h9M6 12h3M7.5 10.5v3"/></symbol>
+<symbol id="i-cluster" viewBox="0 0 24 24"><path d="M6.5 15 10 8m4 0 3.5 7M9 18h6M15 5a3 3 0 1 1-6 0 3 3 0 0 1 6 0M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0m12 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><path d="M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+<symbol id="i-split" viewBox="0 0 24 24"><path d="M4 19v-6m5 6V5m5 14V9m5 10V3M2 21h20"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0zm-2 5 6 6"/></symbol>
+<symbol id="i-wide" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+<symbol id="i-history" viewBox="0 0 24 24"><path d="M3 5v5h5M4 9a9 9 0 1 1 .8 7M12 6v6l3.5 2.2"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 0 1 6 0c0 2.3-3 2.4-3 4.5M12 17v.2"/></symbol>
+<symbol id="i-power" viewBox="0 0 24 24"><path d="M12 2v10M6.6 5.8a8.8 8.8 0 1 0 10.8 0"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.2"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="M3 5v5h5M3.5 10a8.4 8.4 0 1 1 2.4 8"/></symbol>
+<symbol id="i-focus" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M8 21H3v-5m13 5h5v-5"/><circle cx="12" cy="12" r="3.3"/></symbol>
+<symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+<symbol id="i-prev" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></symbol>
+<symbol id="i-run" viewBox="0 0 24 24"><path d="M7 4.8 19 12 7 19.2Z" style="fill:currentColor"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="1"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="m5 14 11-11 5 5-11 11-6 1Zm8-8 5 5"/></symbol>
+<symbol id="i-setup" viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 19V5a1 1 0 0 1 1-1h5l2 3h8a1 1 0 0 1 1 1v3M6 11h16l-2.6 8H3Z"/></symbol>
+<symbol id="i-report" viewBox="0 0 24 24"><path d="M4 3h10l5 5v13H4ZM14 3v5h5M8 17v-2m4 2v-5m4 5v-3"/></symbol>
+<symbol id="i-open" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9m9 1v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5"/></symbol>
+<symbol id="i-in" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></symbol>
+<symbol id="i-out" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="i-random" viewBox="0 0 24 24"><path d="M3 6h2c6 0 7 12 12 12h4m-3-3 3 3-3 3M3 18h2c1.8 0 3.1-1.4 4.1-3m5.7-7.9A3.7 3.7 0 0 1 17 6h4m-3-3 3 3-3 3"/></symbol>
+<symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7Zm0 20V12m-9-5 9 5 9-5"/></symbol>
+<symbol id="i-mouse" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></symbol>
+<symbol id="i-tray" viewBox="0 0 24 24"><path d="M4 7h16m-11 4v6m6-6v6M5.5 7l1 14h11l1-14m-10 0V3h7v4"/></symbol>
+<symbol id="i-dicom" viewBox="0 0 24 24"><path d="M3 18V5h14v4M3 18h9M7 2h13v6M8 8h2M6 15l4-4 2 2"/><path d="M18 11v10m-4-4 4 4 4-4"/></symbol>
+<symbol id="i-gantry" viewBox="0 0 24 24"><path d="M4 14V9a7 7 0 0 1 7-7h3M12 5h6V2h-6zM2 21h20M4 21v-7h5m3 4h8"/><path d="M14 8l-3 7h8l-3-7" stroke-dasharray="2 2"/></symbol>
+<symbol id="i-rt" viewBox="0 0 24 24"><path d="M4 3h11l4 4v7m-15-11v18h9M14 3v5h5M8 8h2m-2 4h5m-5 4h2"/><circle cx="17.5" cy="17.5" r="4"/><path d="M17.5 16v3m-1.5-1.5h3"/></symbol>
+<symbol id="i-dvh" viewBox="0 0 24 24"><path d="M3 3v17h18M5 6h2c6 0 3 11 10 11h3"/><path d="M5 9h2c2 0 4 1 7 1s3-1 6 3"/></symbol>
+<symbol id="i-panels" viewBox="0 0 24 24"><path d="M2 4h20v16H2zM2 8h20M7 8v12m10-12v12M12 8v12M7 14h10"/></symbol>
+<symbol id="i-patient" viewBox="0 0 24 24"><circle cx="8" cy="8" r="3.5"/><path d="M2 20v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v2zm13-14h7m-7 4h7m-5 4h5"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-eye-off" viewBox="0 0 24 24"><path d="m3 3 18 18M6 7a18 18 0 0 0-4 5s4 7 10 7c1.5 0 2.8-.4 4-1M10 5c6-1 10 4 12 7l-3 4M10 10a3 3 0 0 0 4 4"/></symbol>
+</svg>
+<header id="appHeader">
+<div class="shell bar">
+  <div class="brand">
+    <svg viewBox="0 0 44 44" width="28" height="28" aria-hidden="true">
+      <path fill="none" stroke="#9fd4fd" stroke-width="2" d="m22 4 16 9v18l-16 9-16-9V13ZM6 13l16 9 16-9M22 40V22"/>
+      <path fill="none" stroke="#9fd4fd" stroke-width="1.7" stroke-dasharray="2 2.5" d="M22 4v18l16 9M22 22 6 31"/>
+      <g fill="#dff1ff"><circle cx="22" cy="4" r="3.5"/><circle cx="22" cy="40" r="3.5"/><circle cx="38" cy="13" r="3.5"/><circle cx="6" cy="31" r="3.5"/><circle cx="38" cy="31" r="3.5"/><circle cx="6" cy="13" r="3.5"/></g>
+      <circle cx="22" cy="22" r="6" stroke="white" stroke-width="1.6" fill="#308ad2"/>
+    </svg>
+    <div><h1>LatticeMC <span>Studio</span></h1></div>
+  </div>
+  <nav id="flowNav" aria-label="工作流程">
+    <button type="button" data-stage="case" aria-controls="config" aria-current="step"><svg class="ico" focusable="false" aria-hidden="true"><use href="#i-folder"></use></svg>病例</button>
+    <button type="button" data-stage="plan" aria-controls="config"><svg class="ico" focusable="false" aria-hidden="true"><use href="#i-cluster"></use></svg>计划</button>
+    <button type="button" data-stage="compute" aria-controls="config"><svg class="ico" focusable="false" aria-hidden="true"><use href="#i-setup"></use></svg>计算</button>
+    <button type="button" data-stage="evaluate" aria-controls="config"><svg class="ico" focusable="false" aria-hidden="true"><use href="#i-dvh"></use></svg>评价</button>
+  </nav>
+  <div class="context" aria-label="当前模拟对象">
+    <strong id="contextTitle">晶格放疗工作台</strong>
+    <span id="contextPlan"></span>
+  </div>
+  <button type="button" id="flowHistory" aria-label="运行记录" aria-haspopup="dialog" title="运行记录"><svg class="ico" focusable="false" aria-hidden="true"><use href="#i-history"></use></svg><span>运行记录</span></button>
+  <nav id="tpsMenus" aria-label="科研及辅助工具">
+    <button type="button" id="flowTools" aria-controls="toolList" aria-expanded="false">科研工具<svg class="ico" focusable="false" aria-hidden="true"><use href="#i-next"></use></svg></button>
+    <div id="toolList" class="tps-menu" role="group" aria-labelledby="flowTools" hidden>
+      <button type="button" id="flowWater"><svg class="ico" focusable="false" aria-hidden="true"><use href="#i-layers"></use></svg>加速器水箱</button>
+      <button type="button" data-command="experiments"><svg class="ico" focusable="false" aria-hidden="true"><use href="#i-grid"></use></svg>批量实验</button>
+      <hr>
+      <button type="button" id="deskReset"><svg class="ico" focusable="false" aria-hidden="true"><use href="#i-panels"></use></svg>还原视图布局</button>
+      <button type="button" data-command="help"><svg class="ico" focusable="false" aria-hidden="true"><use href="#i-help"></use></svg>使用说明</button>
+    </div>
+  </nav>
+  <button id="findTool" aria-haspopup="dialog" aria-label="查找功能" title="查找功能 (Ctrl + K)" aria-keyshortcuts="Control+k Meta+k"><svg class="ico" focusable="false" aria-hidden="true"><use href="#i-search"></use></svg></button>
+  <button id="env" class="env" data-state="checking" aria-haspopup="dialog"><i></i><span id="envLabel">正在连接</span></button>
+  <button id="quit" class="icon" title="退出本地服务" aria-label="退出本地服务" aria-haspopup="dialog"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-power"></use></svg></button>
+</div>
+</header>
+<nav id="rail" aria-label="功能导航" hidden>
+  <button id="navHome" aria-current="page"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-home"></use></svg><span>模拟工作台</span></button>
+  <h2>准备</h2>
+  <button id="navCases" aria-haspopup="dialog"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-folder"></use></svg><span>病例与导入</span></button>
+  <button id="navPlan" aria-haspopup="dialog"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-cluster"></use></svg><span id="planEntry">布球与射束</span></button>
+  <button id="navDose" aria-haspopup="dialog"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-grid"></use></svg><span>剂量网格</span></button>
+  <h2>实验与分析</h2>
+  <a class="btn" id="experiments" href="experiments.html" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-layers"></use></svg><span id="experimentsLabel">批量实验</span></a>
+  <button id="evaluate" type="button" aria-haspopup="dialog"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-cube"></use></svg><span>剂量评价</span></button>
+  <a class="btn" id="review" href="review.html" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-split"></use></svg><span>剂量对比</span></a>
+  <button id="history" aria-haspopup="dialog"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-history"></use></svg><span>运行记录</span><small id="historyCount" hidden></small></button>
+  <button id="help" aria-haspopup="dialog"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-help"></use></svg><span>使用说明</span></button>
+</nav>
+<noscript>请使用允许 JavaScript 的本机浏览器打开工作台。</noscript>
+<section id="exitPage" class="card" hidden>
+  <h2>本地服务已退出</h2><p>可以关闭本页。再次使用时，请从项目文件夹启动工作台。</p>
+</section>
+<main id="workspace" data-stage="case" class="shell">
+  <p id="configError" class="error" role="alert" hidden></p>
+  <div id="warning" class="warning strip" role="alert" hidden>
+    <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-info"></use></svg><span id="warningText"></span><button id="retry" class="outline small">重新连接</button>
+  </div>
+  <section id="job" class="card job" aria-labelledby="phase" hidden>
+    <div class="jobbody" aria-live="polite" aria-atomic="true">
+      <div class="row"><b id="phase"></b><span class="sub" id="taskName"></span></div>
+      <p id="detail"></p>
+    </div>
+    <div id="jobProgress"><progress id="progress" max="100" aria-label="任务进度"></progress><span id="percent"></span></div>
+    <div class="row actions">
+      <button id="tpsLiveToggle" class="outline" aria-controls="live" aria-expanded="false" hidden>详细进度</button>
+      <button id="pause" class="outline" title="算完当前段并保存后暂停" hidden>本段后暂停</button>
+      <button id="resume" class="primary" hidden>继续计算</button>
+      <button id="cancel" class="outline stop" hidden><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-stop"></use></svg><span id="cancelLabel">取消任务</span></button>
+      <button id="openDir" class="outline" hidden><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-folder"></use></svg><span id="dirLabel">结果目录</span></button>
+      <a id="report" class="btn primary" target="_blank" rel="noopener noreferrer" hidden><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-report"></use></svg>查看剂量报告</a>
+      <button id="evaluateResult" class="btn outline" type="button" hidden>剂量评价</button>
+      <a id="reviewResult" class="btn outline" target="_blank" rel="noopener" hidden>区域重算与对比</a>
+      <button type="button" id="rawOpen" class="outline" hidden>原始剂量图</button>
+      <button id="clearJob" class="icon" aria-label="收起这条记录" title="可在运行记录中再次打开" hidden><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-x"></use></svg></button>
+    </div>
+    <section id="live" aria-label="累计计算进度" hidden>
+      <div class="live-summary">
+        <div class="live-line"><strong id="saved"></strong><span id="eta"></span></div>
+        <p class="sub" id="savedInfo"></p>
+        <dl id="liveStats" hidden>
+          <div><dt>核心均值</dt><dd id="liveCore"></dd></div>
+          <div><dt>中点均值</dt><dd id="liveMid"></dd></div>
+          <div><dt>核心 / 中点</dt><dd id="liveRatio"></dd></div>
+          <div><dt>分区最大误差</dt><dd id="liveRegion"></dd></div>
+          <div><dt>局部最大误差</dt><dd id="liveWorst"></dd></div>
+        </dl>
+        <p class="sub" id="liveUnits"></p>
+      </div>
+      <div id="liveGraph" hidden>
+        <div class="live-line">
+          <label for="liveMetric">累计趋势</label>
+          <select id="liveMetric">
+            <option value="worst_rse">局部最大相对标准误</option>
+            <option value="region_rse">分区最大相对标准误</option>
+            <option value="ratio">核心与中点之比</option>
+            <option value="core">核心均值</option>
+            <option value="mid">中点均值</option>
+          </select>
+        </div>
+        <canvas id="liveCanvas" role="img" aria-label="随累计光子包数变化的趋势"></canvas>
+      </div>
+    </section>
+    <p class="error" id="taskError" role="alert" hidden></p>
+  </section>
+  <div class="workspace-grid">
+    <div id="caseGrip" class="desk-grip" role="separator" aria-label="病例面板宽度" aria-orientation="vertical" aria-controls="tpsDock" title="拖动调整病例面板，双击还原" tabindex="0"></div>
+    <div id="configGrip" class="desk-grip" role="separator" aria-label="设置面板宽度" aria-orientation="vertical" aria-controls="config" title="拖动调整设置面板，双击还原" tabindex="0"></div>
+    <aside id="tpsDock" aria-label="病例与结构">
+      <div class="dock-top">
+        <button type="button" id="treeToggle" aria-controls="treeContent" aria-expanded="true">
+          <svg class="ico" aria-hidden="true"><use href="#i-folder"></use></svg>病例 <span id="treeCount"></span>
+        </button>
+        <button type="button" id="flowImport" title="自动识别 CT、RTSTRUCT、RTPLAN 和 RTDOSE" disabled>
+          <svg class="ico" aria-hidden="true"><use href="#i-in"></use></svg>导入文件夹
+        </button>
+      </div>
+      <div id="treeContent">
+        <div id="treeCases">
+          <label class="tps-search">
+            <svg class="ico" aria-hidden="true"><use href="#i-search"></use></svg>
+            <input id="treeFilter" type="search" placeholder="搜索病例" aria-label="搜索病例" autocomplete="off">
+          </label>
+          <div id="caseTree" aria-label="本机病例"></div>
+        </div>
+        <section id="structureDock" aria-labelledby="structureTitle">
+          <div class="dock-top">
+            <h2 id="structureTitle"><svg class="ico" aria-hidden="true"><use href="#i-layers"></use></svg>结构集</h2>
+            <span id="roiCount"></span>
+          </div>
+          <div id="roiActions">
+            <label class="tps-search"><svg class="ico" aria-hidden="true"><use href="#i-search"></use></svg>
+              <input id="roiSearch" type="search" placeholder="搜索 ROI" aria-label="搜索 ROI" autocomplete="off">
+            </label>
+            <button id="roiShow" aria-label="显示筛选结果中的全部轮廓" title="显示筛选结果中的全部轮廓"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-eye"></use></svg></button>
+            <button id="roiHide" aria-label="隐藏筛选结果中的全部轮廓" title="隐藏筛选结果中的全部轮廓"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-eye-off"></use></svg></button>
+          </div>
+          <div class="roi-heading">
+          <div id="roiKinds" role="group" aria-label="按 ROI 类型筛选">
+            <button type="button" data-roi="" aria-pressed="true">全部</button>
+            <button type="button" data-roi="靶区" aria-pressed="false">靶区</button>
+            <button type="button" data-roi="器官" aria-pressed="false">器官</button>
+          </div>
+          <span id="roiVisible"></span>
+        </div>
+          <p id="roiEmpty" class="tps-empty">选择带有结构集的 CT 后可查看轮廓。</p>
+          <details id="lpRegions" open hidden><summary>轮廓</summary><div id="lpRoiList"></div></details>
+        </section>
+      </div>
+    </aside>
+    <section id="ctBoard" class="card" aria-label="晶格布点三视图" hidden>
+      <div class="card-head"><h2 title="滚轮切层 · 右键调窗 · 中键平移 · 双击放大"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-slices"></use></svg> <span id="ctHeading">影像浏览</span></h2><span id="ctReadState" role="status"></span>
+        <button id="rtOpen" class="outline small" type="button" hidden aria-pressed="false" aria-controls="rtPanel">医院计划</button>
+        <button id="ctExpand" class="icon" aria-label="展开四视图" title="展开四视图"><svg class="ico" aria-hidden="true"><use href="#i-wide"></use></svg></button>
+      </div>
+    </section>
+    <section id="model" class="card model" aria-labelledby="modelHeading">
+      <div class="card-head">
+        <h2 id="modelHeading"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-cube"></use></svg> 模型预览</h2><span id="previewBadge"></span>
+        <div id="toggles" class="row toggles">
+          <label><input type="checkbox" id="lines" checked>近邻线</label>
+          <label><input type="checkbox" id="shells">球壳</label>
+          <label><input type="checkbox" id="numbers">编号</label>
+        </div>
+        <button id="focusModel" class="icon" aria-label="展开预览" aria-pressed="false" title="展开预览"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-wide"></use></svg></button>
+      </div>
+      <div id="scene">
+        <div id="projection" class="projection toolbar">
+          <div id="angles" role="group" aria-label="投影方向" class="seg">
+            <button data-view="3d" aria-pressed="true">立体</button>
+            <button data-view="xz" aria-pressed="false" title="X 轴向右，Z 轴向上">XZ</button>
+            <button data-view="yz" aria-pressed="false" title="Y 轴向右，Z 轴向上">YZ</button>
+            <button data-view="xy" aria-pressed="false" title="X 轴向右，Y 轴向上">XY</button>
+          </div>
+          <button id="fit" class="overlay" title="切换完整水箱与晶格视图"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-cube"></use></svg><span id="fitLabel">完整水箱</span></button>
+        </div>
+        <canvas tabindex="0" id="plot" aria-label="晶格三维正交投影，可按方向键旋转、加减键缩放、左右方括号选球" aria-describedby="viewHint">浏览器需要支持画布才能预览晶格。</canvas>
+        <div id="zoom" class="zoom toolbar">
+          <button id="minus" class="icon" aria-label="缩小" title="缩小"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-minus"></use></svg></button>
+          <button id="plus" class="icon" aria-label="放大" title="放大"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-plus"></use></svg></button>
+          <button id="home" class="icon" aria-label="重置视角" title="重置视角"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-focus"></use></svg></button>
+        </div>
+        <div id="loadingPlot">正在读取模型…</div>
+        <span id="viewHint" hidden>拖动旋转，点击选球</span>
+      </div>
+      <div class="legend-row">
+        <div class="legend" id="legend"></div>
+        <span id="metric" class="sub"></span>
+      </div>
+      <div class="selection">
+        <div class="point-nav">
+          <button id="previous" class="icon" aria-label="上一个球心" title="上一个球心"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-prev"></use></svg></button>
+          <select id="point" aria-label="选中球心"></select>
+          <button id="next" class="icon" aria-label="下一个球心" title="下一个球心"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-next"></use></svg></button>
+        </div>
+        <div class="xyz"><span><b>X</b><output id="coordX">—</output></span><span><b>Y</b><output id="coordY">—</output></span><span><b>Z</b><output id="coordZ">—</output></span><span class="sub">mm</span></div>
+        <button id="edit" class="text-btn" aria-haspopup="dialog"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-edit"></use></svg>编辑坐标</button>
+      </div>
+      <div class="readout"><span id="pickMaterial">—</span><span id="nearest"></span></div>
+    </section>
+
+    <section class="card" id="rtPanel" hidden aria-labelledby="rtTitle">
+      <div class="card-head"><h2 id="rtTitle">医院计划</h2><span class="rt-badge">只读</span>
+        <button id="rtClose" class="text-btn" type="button">返回模拟</button></div>
+      <div class="rt-scroll">
+        <div id="rtNotice" role="status" hidden></div>
+        <div class="rt-section" id="rtSelector">
+          <select id="rtPlan" aria-label="医院放疗计划"></select>
+          <select id="rtGroup" aria-label="分次组"></select>
+          <select id="rtBeam" aria-label="计划射束"></select>
+          <div id="rtHardware" class="rt-muted"></div>
+        </div>
+        <div id="rtMotion" class="rt-section">
+          <div class="rt-row"><strong id="rtFrame">控制点</strong><span id="rtSegment"></span></div>
+          <input id="rtIndex" type="range" value="0" min="0" max="1" step="1" aria-label="控制点序号">
+          <div class="rt-play">
+            <button id="rtPrev" type="button" class="outline" aria-label="上一个控制点">‹</button>
+            <button id="rtPlay" type="button" class="primary">播放</button>
+            <button id="rtNext" type="button" class="outline" aria-label="下一个控制点">›</button>
+            <select id="rtSpeed" aria-label="每秒回放控制点数"><option value="4">4 点/秒</option><option value="12" selected>12 点/秒</option><option value="24">24 点/秒</option></select>
+          </div>
+          <dl class="rt-angles">
+            <div><dt>机架</dt><dd id="rtGantry">—</dd></div>
+            <div><dt>准直器</dt><dd id="rtColl">—</dd></div>
+            <div><dt>治疗床</dt><dd id="rtCouch">—</dd></div>
+          </dl>
+          <div class="rt-row"><span id="rtMu"></span><button class="text-btn" id="rtIso" type="button">定位等中心</button></div>
+          <div class="rt-row"><label title="当前控制点的束轴和等中心"><input type="checkbox" id="rtAxis" checked> 束轴</label>
+          <label title="当前控制点的准直器和叶片开口在 CT 切面上的几何范围"><input type="checkbox" id="rtFootprint" checked> 射野</label>
+          <select id="rtBev" aria-label="第四视图"><option value="field">射束视角 · 叶片</option><option value="opening">累计开口 · 估算</option><option value="3d">三维视图</option></select></div>
+          <div id="rtGeometry" class="rt-muted" title="当前控制点的入射方向和十字线位置。射野仅表示几何开口。"></div>
+          <div id="rtOpening" class="rt-muted" hidden></div>
+          <details><summary>控制点参数与导出</summary><div id="rtDetails" class="rt-muted"></div>
+            <div class="rt-row" id="rtLeafRow"><select id="rtBank" aria-label="叶片组"></select>
+            <select id="rtLeaf" aria-label="叶片对"></select></div><div id="rtGap"></div>
+            <button type="button" id="rtExportBeam" class="outline">导出本束控制点 CSV</button>
+          </details>
+        </div>
+        <div class="rt-section" id="rtDoseSection">
+          <div class="rt-row"><strong id="rtDoseTitle">医院剂量</strong><output id="rtValue"></output></div>
+          <select id="rtDose" aria-label="医院剂量网格" title="原始剂量按文件记录的范围显示，不随控制点回放累加。"></select>
+          <div id="rtReference" class="rt-muted"></div>
+          <div id="rtGrid" class="rt-muted"></div>
+          <select id="rtStudy" aria-label="选择已完成的模拟对照" hidden></select>
+          <div id="rtStudyInfo" class="rt-muted" role="status" hidden></div>
+          <div id="rtLayers" class="lp-switch" hidden><button id="rtShowHospital" aria-pressed="true">医院</button><button id="rtShowStudy" aria-pressed="false">模拟</button></div>
+          <div id="rtScale" aria-label="剂量线性色标"></div>
+          <div class="rt-row rt-muted"><span id="rtLo"></span><span id="rtHi"></span></div>
+          <div class="rt-adjust"><label for="rtThreshold">下限</label><input id="rtThreshold" type="range" min="0" max="95" step="1" value="20"><output id="rtCut"></output></div>
+          <div class="rt-adjust"><label for="rtOpacity">叠加</label><input id="rtOpacity" type="range" min="0" max="100" step="1" value="60"><output id="rtAlpha"></output></div>
+          <label class="rt-lines"><input type="checkbox" id="rtLines"> 等剂量线
+            <span>20%</span><span>50%</span><span>80%</span><span>95%</span></label>
+          <div class="rt-muted">按全网格最大值显示 · 线性色标</div>
+        </div>
+        <div class="rt-section" id="rtAnalysis">
+          <div class="rt-row"><strong>剂量分析</strong>
+            <div class="lp-switch"><button id="rtDvhTab" aria-pressed="true">DVH</button><button id="rtLineTab" aria-pressed="false">剖面</button></div>
+          </div>
+          <select id="rtRegion" aria-label="剂量统计区域"></select>
+          <select id="rtDirection" aria-label="通过十字线的剖面方向" hidden><option value="0">X · 右至左</option><option value="1">Y · 前至后</option><option value="2">Z · 足至头</option></select>
+          <div id="rtCoverage" class="rt-muted"></div>
+          <div id="rtKey" hidden><span>医院</span><span>模拟</span>各自最高值归一为 100%</div>
+          <canvas id="rtChart" aria-label="剂量分析曲线"></canvas><div id="rtMetrics"></div>
+          <button id="rtExport" type="button" class="outline">导出曲线 CSV</button>
+        </div>
+      </div>
+      <button id="rtWater" class="outline small" type="button" hidden>按当前计划做水箱模拟</button>
+      <div id="rtGate">机型与实测标定未核验 · 患者重算未启用</div>
+    </section>
+    <section class="card configuration" aria-labelledby="settingsHeading">
+      <div class="card-head">
+        <h2 id="settingsHeading"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-setup"></use></svg><span id="flowTitle">病例信息</span></h2>
+        <button id="reset" type="button" title="仅重置计算设置，保留当前病例、晶格和射束" hidden class="text-btn subtle"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-undo"></use></svg>恢复默认</button>
+      </div>
+      <form id="config" autocomplete="off" novalidate>
+        <div id="parameterScroll" tabindex="0" role="region" aria-labelledby="settingsHeading">
+          <section class="flow-summary" id="flowSummary" aria-label="当前选择" hidden>
+            <h3 id="flowName"></h3>
+            <p id="flowMeta"></p>
+            <dl id="flowFacts"></dl>
+          </section>
+          <section id="flowPaused" aria-label="可继续的任务" hidden>
+            <div><strong id="flowSavedState">上次计算已暂停</strong><time id="flowWhen"></time></div>
+            <progress id="flowBar" max="100" aria-label="已保存的计算进度"></progress>
+            <p id="flowProgress"></p>
+          </section>
+          <p class="flow-note" id="flowHint" role="status" hidden></p>
+          <button id="flowCoverage" type="button" class="flow-warning" hidden>请核对轮廓覆盖率<svg class="ico" focusable="false" aria-hidden="true"><use href="#i-next"></use></svg></button>
+          <div id="flowResults" hidden>
+            <h3 id="flowResultTitle">已完成的模拟</h3>
+            <div id="flowResultList"></div>
+            <button id="flowCatalog" type="button" class="outline"><svg class="ico" focusable="false" aria-hidden="true"><use href="#i-cube"></use></svg>全部剂量结果</button>
+            <button id="flowCompare" type="button" class="outline"><svg class="ico" focusable="false" aria-hidden="true"><use href="#i-split"></use></svg>剂量对比</button>
+          </div>
+        <fieldset id="fields" disabled>
+          <div class="form-group" id="materialGroup">
+            <label class="label" for="phantom">模拟对象</label>
+            <button type="button" id="addCase" hidden>导入文件夹</button>
+            <select id="phantom">
+              <option value="water">均匀水箱</option>
+              <option value="layers">分层模型 · 含气肺、软组织、皮质骨</option>
+            </select>
+            <div id="casePanel" hidden>
+              <label for="caseSelect" id="caseTitle" hidden>本机数据</label>
+              <select id="caseSelect" hidden></select>
+              <details id="caseDetails">
+                <summary id="coverageLabel">影像与覆盖率</summary>
+                <p id="caseInfo"></p><p id="structureInfo" hidden></p>
+              </details>
+            </div>
+          </div>
+          <div id="flowPlanning" class="flow-group" hidden>
+            <div id="planTools" hidden>
+              <span id="planLabel" hidden></span>
+              <button id="openPlan" type="button" class="outline" aria-haspopup="dialog">布球与射束</button>
+              <button id="flowPlans" type="button" class="outline" aria-haspopup="dialog" disabled>切换方案与版本</button>
+              <button id="tpsBeam" type="button" class="outline" disabled><svg class="ico" focusable="false" aria-hidden="true"><use href="#i-gantry"></use></svg>射束设置</button>
+            </div>
+          <div class="form-group" id="layoutGroup">
+            <div class="label-row">
+              <span class="label" id="layoutLabel">晶格布点</span>
+              <button type="button" id="import" class="text-btn" title="只读取三列相对坐标"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-in"></use></svg>导入坐标</button>
+            </div>
+            <div id="layout" class="seg" role="group" aria-labelledby="layoutLabel">
+              <button type="button" data-value="seven" aria-pressed="false">7 点不规则</button>
+              <button type="button" data-value="cube" aria-pressed="false">27 点立方</button>
+              <button type="button" data-value="custom" aria-pressed="false" aria-haspopup="dialog">自定义</button>
+            </div>
+          </div>
+          <div class="form-group" id="spectrumGroup">
+            <label class="label" for="spectrum">光子能谱</label>
+            <select id="spectrum">
+              <option value="6mv">常规 6 MV</option>
+              <option value="6fff">无均整器 6 MV</option>
+              <option value="mono">单能 6 MeV</option>
+              <option id="customSpectrum" value="custom" hidden>自定义光子谱 · 方案</option>
+            </select>
+          </div>
+          </div>
+          <div id="flowComputing" class="flow-group" hidden>
+          <div class="form-group" id="computeGroup">
+            <span id="engineLabel" class="label">计算方式</span>
+            <div id="engine" class="seg" role="group" aria-labelledby="engineLabel" aria-describedby="engineHint">
+              <button type="button" data-value="gpu" aria-pressed="false">GPU 加速</button>
+              <button type="button" data-value="cpu" aria-pressed="false">CPU（Geant4）</button>
+            </div>
+            <p id="engineNotice" role="status" hidden></p>
+          </div>
+          <div class="form-group">
+            <div class="label-row">
+              <label class="label" id="packetLabel" for="packets">光子包数</label>
+              <label class="inline" title="达到统计误差要求时自动结束"><input type="checkbox" id="adaptive">按误差提前停止</label>
+            </div>
+            <div class="label-row" id="regionalOptions" hidden>
+              <label class="inline" title="保留原有区域要求，并核对每对邻球的两侧峰值、谷值和峰谷比"><input type="checkbox" id="regionalPrecision" aria-describedby="regionalNote">同时检查晶格峰谷</label>
+              <span id="regionalNote"></span>
+            </div>
+            <div class="packet-row">
+              <div class="stepper">
+                <button type="button" class="icon" id="fewer" aria-label="减少光子包数"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-minus"></use></svg></button>
+                <input type="number" inputmode="numeric" step="50" min="100" max="1100000" id="packets" aria-describedby="packetHint packetError">
+                <button type="button" class="icon" id="more" aria-label="增加光子包数"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-plus"></use></svg></button>
+              </div>
+              <output for="packets" id="fluence" aria-live="polite"></output>
+            </div>
+            <div class="packet-targets">
+              <div id="presets" role="group" aria-label="按目标光子数向上取整到可用包数">
+                <button type="button" data-photons="100000000" aria-pressed="false">1 亿</button>
+                <button type="button" data-photons="1000000000" aria-pressed="false">10 亿</button>
+                <button type="button" data-photons="10000000000" aria-pressed="false">100 亿</button>
+              </div>
+              <label class="inline"><input type="checkbox" id="longRun" aria-describedby="longHint">分段续算</label>
+            </div>
+            <p id="packetError" class="error" role="alert" hidden></p>
+          </div>
+          <button type="button" id="gridShortcut" aria-haspopup="dialog" hidden><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-grid"></use></svg><span>剂量网格</span><span class="sub" id="gridBrief"></span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-next"></use></svg></button>
+          <button type="button" id="advanced" class="advanced" aria-haspopup="dialog">
+            <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-setup"></use></svg><span>更多参数</span><span id="advancedLabel" class="sub"></span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-next"></use></svg>
+          </button>
+          <details id="runDetails">
+            <summary>计算详情<span id="costBrief"></span></summary>
+            <p id="protocol"></p>
+            <p id="cost"></p>
+            <p id="engineHint"></p>
+            <p id="longHint" hidden></p>
+            <p id="packetHint"></p>
+          </details>
+          </div>
+        </fieldset>
+        </div>
+        <div class="submit-area">
+          <button type="button" id="flowNext" class="primary run" hidden><span id="flowNextLabel">进入计划</span><svg class="ico" focusable="false" aria-hidden="true"><use href="#i-next"></use></svg></button>
+          <button type="button" id="flowAssess" class="primary run" hidden><svg class="ico" focusable="false" aria-hidden="true"><use href="#i-dvh"></use></svg>查看剂量分布</button>
+          <button type="button" id="flowResume" class="primary run" hidden><svg class="ico" focusable="false" aria-hidden="true"><use href="#i-run"></use></svg>继续计算</button>
+          <button type="button" id="flowNew" class="text-btn" hidden>另设参数</button>
+          <button type="button" id="packetShortcut" hidden title="跳至光子包数设置">
+            <span id="runSummary"></span><span id="packetAction">修改包数</span>
+          </button>
+          <button type="button" id="influenceRunning" class="outline" hidden aria-haspopup="dialog" aria-controls="influenceDialog">查看晶格优化</button>
+          <button type="submit" id="run" hidden class="primary run" disabled><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-run"></use></svg><span id="runLabel">正在连接</span></button>
+        </div>
+      </form>
+    </section>
+  </div>
+  <footer>
+    <div id="tpsStatus" aria-label="设备与计算状态">
+      <div id="deviceMeter"><i></i><span>GPU 状态</span><b id="gpuLoad">读取中</b><span class="device-graph" id="loadGraph" aria-hidden="true" hidden></span></div>
+      <div><span>显存占用</span><b id="gpuMemory">—</b><span class="device-graph" id="memGraph" aria-hidden="true" hidden></span></div>
+      <div><span>计算速度</span><b id="tpsSpeed">—</b></div>
+      <div class="task-meter"><span>进度</span><progress id="tpsProgress" max="100" value="0" aria-label="当前计算进度"></progress><b id="tpsPercent">空闲</b></div>
+      <div><span>剩余时间</span><b id="tpsRemaining">—</b></div>
+      <span class="research-only">仅供研究，不能用于临床决策</span>
+    </div>
+  </footer>
+</main>
+<input type="file" id="csvFile" accept=".csv,text/csv" hidden>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+
+<dialog id="waterLab" aria-labelledby="wlTitle" aria-describedby="wlLimit">
+  <div class="wl-head">
+    <h2 id="wlTitle">加速器水箱</h2>
+    <span id="wlLimit">研究模型 · 未标定 · 不能用于患者剂量评估</span>
+    <button id="wlReview" type="button" aria-haspopup="dialog"><svg class="ico" aria-hidden="true"><use href="#i-report"></use></svg>模型核验</button>
+    <button id="wlClose" aria-label="关闭水箱" title="关闭窗口，后台计算会继续"><svg class="ico" aria-hidden="true"><use href="#i-x"></use></svg></button>
+  </div>
+  <div class="wl-top wl-row">
+    <div class="wl-row wl-tabs" role="group" aria-label="水箱视图">
+      <button id="wlSourceTab" aria-controls="wlSource" aria-pressed="true">射束与叶片</button>
+      <button id="wlResultTab" aria-controls="wlResults" aria-pressed="false" disabled>水箱结果</button>
+    </div>
+    <select id="wlHistory" aria-label="已保存的水箱结果"></select>
+  </div>
+  <div class="wl-body">
+    <div id="wlError" role="alert" hidden></div>
+    <div id="wlSource">
+      <div class="wl-choices" role="group" aria-label="模拟对象">
+        <label>计划来源<select id="wlPlan"></select></label>
+        <label>分次组<select id="wlGroup"></select></label>
+        <label>模拟范围<select id="wlBeam"></select></label>
+      </div>
+      <div class="wl-split">
+        <section class="wl-panel" aria-label="射束视角与控制点">
+          <div class="wl-caption wl-row"><strong>射束视角 · BEV</strong><select id="wlView" aria-label="预览射束"></select></div>
+          <div class="wl-bev">
+            <canvas id="wlField" width="740" height="500" aria-label="动态叶片和铅门"></canvas>
+            <div class="wl-geometry wl-row"><span id="wlExposure"></span><span id="wlAngles"></span></div>
+          </div>
+          <div class="wl-scrub wl-row">
+            <button id="wlPlay" type="button">播放</button><input id="wlSlider" aria-label="控制点间插值回放" type="range" min="0" max="1" step="0.001" value="0">
+            <span id="wlPoint"></span>
+          </div>
+          <div class="wl-distribution">
+            <div class="wl-caption wl-row"><span>控制区间 · 预计透射占比</span><span id="wlSegment"></span></div>
+            <canvas id="wlWeights" width="820" height="76" aria-label="各控制区间透射光子占比"></canvas>
+          </div>
+        </section>
+        <section class="wl-settings" aria-label="射束及计算参数">
+          <h3>射束参数</h3>
+          <div class="wl-stats">
+            <div><small>每分次 MU</small><b id="wlMU">—</b></div>
+            <div><small>平均开口</small><b id="wlArea">—</b></div>
+            <div><small>出束区间</small><b id="wlActive">—</b></div>
+            <div><small>移位停束</small><b id="wlOff">—</b></div>
+          </div>
+          <div class="wl-machine wl-row"><canvas id="wlOrbit" width="172" height="172" aria-label="机架旋转方向示意"></canvas><div id="wlHead"></div></div>
+          <h3>计算参数</h3>
+          <div class="wl-inputs">
+            <label>虚拟能谱<select id="wlSpectrum"><option value="6mv">6 MV</option><option value="6fff">6 MV FFF</option></select></label>
+            <label>计算方式<select id="wlEngine"><option value="gpu">GPU 加速</option><option value="cpu">CPU（Geant4）</option></select></label>
+            <label>透射光子数<select id="wlPhotons"></select></label>
+            <label>随机种子<input id="wlSeed" type="number" value="171003529" min="1" max="1000000000" step="1"></label>
+          </div>
+          <div id="wlHint"></div>
+          <details><summary>模型与限制</summary><p>虚拟点源，等中心面均匀通量。铅门和单层 MLC 完全遮挡，按区间 MU 对角度和开口做线性插值。回放按控制点等时展示，不代表实机速度。</p>
+            <p>300 mm 均匀水箱，2.5 mm 网格。未模拟机头散射、叶端透射或实测输出因子。结果仅为水中能量沉积，不能用于患者剂量评估。</p></details>
+        </section>
+      </div>
+    </div>
+    <div id="wlResults" hidden>
+      <div class="wl-row wl-summary"><strong id="wlName"></strong><select id="wlArm" aria-label="水箱结果引擎"></select></div>
+      <div class="wl-output" id="wlOutput"></div>
+      <div id="wlDiff"></div>
+      <div id="wlSlices" role="group" aria-label="水箱三视图">
+        <div><div>轴位 · XY</div><canvas width="480" height="480" aria-label="轴位水箱计分"></canvas><input type="range" min="0" max="119" aria-label="轴位切层"></div>
+        <div><div>冠状位 · XZ</div><canvas width="480" height="480" aria-label="冠状位水箱计分"></canvas><input type="range" min="0" max="119" aria-label="冠状位切层"></div>
+        <div><div>矢状位 · YZ</div><canvas width="480" height="480" aria-label="矢状位水箱计分"></canvas><input type="range" min="0" max="119" aria-label="矢状位切层"></div>
+      </div>
+      <div class="wl-scale wl-row"><span id="wlValue"></span><span>0</span><i></i><span id="wlPeak"></span></div>
+      <div class="wl-row wl-save"><span>原始计分 · 2.5 mm · 非患者剂量</span><button id="wlProfiles" aria-haspopup="dialog" disabled><svg class="ico" aria-hidden="true"><use href="#i-split"></use></svg>水箱剖面</button><button id="wlCsv">区间 CSV</button><button id="wlJson">统计 JSON</button><button id="wlGrid">三维 F64</button></div>
+    </div>
+  </div>
+  <div class="wl-bottom wl-row">
+    <div><span id="wlStatus" role="status"></span><progress id="wlProgress" value="0" max="100" hidden></progress></div>
+    <button id="wlCancel" class="stop" hidden>取消计算</button>
+    <button id="wlRun" class="primary" disabled>开始水箱模拟</button>
+  </div>
+</dialog>
+
+<dialog id="waterProfiles" aria-labelledby="wpTitle">
+  <header><h2 id="wpTitle">水箱剖面</h2><span id="wpOrigin"></span><button type="button" id="wpClose" aria-label="关闭水箱剖面"><svg class="ico" aria-hidden="true"><use href="#i-x"></use></svg></button></header>
+  <div class="wp-tools" role="group" aria-label="剖面与导出">
+    <label>方向 <select id="wpAxis" aria-label="剖面方向"></select></label>
+    <label id="wpDepthBox">深度 <input id="wpDepth" type="number" min="0" max="300" step="any" value="100"> mm</label>
+    <button id="wpCsv" type="button" disabled>剖面 CSV</button>
+    <button id="wpJson" type="button" disabled>剖面 JSON</button>
+  </div>
+  <div id="wpStatus" role="status"></div>
+  <div id="wpView" hidden>
+    <div class="wp-chart">
+      <canvas id="wpPlot" width="1640" height="620" aria-label="相对剖面曲线"></canvas>
+    </div>
+    <output id="wpPoint"></output>
+    <input id="wpSample" type="range" min="0" max="119" value="60" aria-label="剖面取样位置">
+  </div>
+</dialog>
+
+<dialog id="headReview" aria-labelledby="hrTitle">
+  <header>
+    <h2 id="hrTitle">光子机头模型核验</h2><span>研究用 · 不改变计算源</span>
+    <button type="button" id="hrClose" aria-label="关闭模型核验"><svg class="ico" aria-hidden="true"><use href="#i-x"></use></svg></button>
+  </header>
+  <div class="hr-actions">
+    <button id="hrChoose" type="button" class="primary"><svg class="ico" aria-hidden="true"><use href="#i-in"></use></svg>导入核验包</button>
+    <input type="file" id="hrFile" accept=".json,application/json" hidden>
+    <button id="hrExample" type="button">查看示例</button>
+    <button id="hrTemplate" type="button">下载模板</button>
+    <button id="hrSave" type="button" disabled><svg class="ico" aria-hidden="true"><use href="#i-out"></use></svg>导出核验报告</button>
+  </div>
+  <div id="hrStatus" role="status"></div>
+  <div id="hrContent" hidden>
+    <div class="hr-body">
+      <section id="hrModel" aria-label="模型与来源"></section>
+      <section class="hr-study">
+        <aside>
+          <h3>核验阶段</h3>
+          <nav aria-label="核验阶段" id="hrStages"></nav>
+        </aside>
+        <article aria-labelledby="hrStageTitle">
+          <h3 id="hrStageTitle"></h3>
+          <div id="hrRows"></div>
+          <div id="hrMissing"></div>
+        </article>
+      </section>
+    </div>
+    <footer id="hrLimit"></footer>
+  </div>
+</dialog>
+<dialog id="caseDialog" aria-labelledby="caseHeading">
+  <div class="dialog-head">
+    <h2 id="caseHeading">病例与导入</h2>
+    <button class="icon" data-close aria-label="关闭病例列表"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-x"></use></svg></button>
+  </div>
+  <div class="dialog-body">
+    <div class="case-import">
+      <div><strong>导入病例文件夹</strong><p class="sub">自动识别 CT、RTSTRUCT、RTPLAN、RTDOSE，按引用配对。</p></div>
+      <button class="primary" id="importLocal"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-in"></use></svg>选择文件夹</button>
+    </div>
+    <label class="finder"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg><input id="caseFilter" type="search" autocomplete="off" placeholder="搜索本机病例" aria-label="搜索本机病例" autofocus></label>
+    <div class="picker-list" id="caseList"></div>
+    <div class="picker-hint" id="caseHint" role="status"></div>
+  </div>
+</dialog>
+<dialog id="launchDialog" aria-label="查找功能">
+  <div class="dialog-head">
+    <label class="finder"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg><input id="launchInput" type="search" aria-label="查找功能" placeholder="查找功能，如布球、网格或报告" autocomplete="off" autofocus></label>
+    <button class="icon" data-close aria-label="关闭功能搜索"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-x"></use></svg></button>
+  </div>
+  <div class="dialog-body picker-list" id="launchList"></div>
+  <div class="picker-hint">↑ ↓ 选择　 Enter 打开　 Esc 关闭</div>
+</dialog>
+<dialog id="rawDialog" aria-labelledby="rawHeading">
+ <div class="dialog-head">
+  <h2 id="rawHeading">原始剂量图</h2>
+  <button class="icon" data-close aria-label="关闭原始剂量图"><svg class="ico" aria-hidden="true"><use href="#i-x"></use></svg></button>
+ </div>
+ <div class="dialog-body">
+  <div class="dose-options">
+   <label>切面<select id="rawAxis"><option value="xy">轴位</option><option value="xz">冠状</option><option value="yz">矢状</option></select></label>
+   <label>定位到<select id="rawSite"></select></label>
+   <label>右图对照<select id="rawPeer"></select></label>
+   <label>色标上限<select id="rawMax"><option value="0.18">0.18</option><option value="0.10">0.10</option><option value="0.05">0.05</option><option value="0.02">0.02</option><option value="0.01">0.01</option><option value="0.30">0.30</option></select></label>
+  </div>
+  <div class="raw-depth">
+   <button id="rawBack" type="button" class="outline small" aria-label="前一层">−</button>
+   <input id="rawSlice" type="range" min="0" max="299" step="1" value="150" aria-label="移动切片">
+   <button id="rawForward" type="button" class="outline small" aria-label="后一层">＋</button>
+   <output id="rawCoord" for="rawSlice"></output>
+  </div>
+  <div class="raw-maps">
+   <figure><figcaption id="rawLeftName"></figcaption><div><canvas id="rawLeft" width="300" height="300" tabindex="0" aria-label="左图，原始剂量，可用方向键定位"></canvas><span></span></div><p id="rawLeftCount"></p></figure>
+   <figure><figcaption id="rawRightName"></figcaption><div><canvas id="rawRight" width="300" height="300" tabindex="0" aria-label="右图，当前对照，可用方向键定位"></canvas><span></span></div><p id="rawRightCount"></p></figure>
+  </div>
+  <p id="rawStatus" role="status"></p>
+  <div class="raw-bar"></div>
+  <div class="bar sub"><span>0</span><span>每百万入射光子的剂量（微戈瑞）</span><span id="rawPeak"></span></div>
+  <div class="raw-actions">
+   <label class="inline"><input type="checkbox" id="rawZero"><i></i>标出靶内零值</label>
+   <label class="inline"><input type="checkbox" id="rawOutline" checked>显示肿瘤轮廓</label>
+  </div>
+  <div id="rawValue" class="info-box"></div>
+  <p class="sub" id="rawNote">两图使用同一色标和原始 1 毫米读数。叠加图的低剂量颜色会淡化，纯剂量图保留深蓝底色。粉色只标记靶内恰好为零的格子。点击图像可看读数，色标上限只影响颜色。</p>
+ </div>
+</dialog>
+<dialog id="planDialog" aria-labelledby="lpTitle">
+ <div class="dialog-head">
+  <h2 id="lpTitle"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-cluster"></use></svg>布球与射束</h2>
+  <span id="lpStamp"></span>
+  <button id="lpClose" class="icon" aria-label="关闭方案编辑器" title="关闭方案编辑器 (Esc)"><svg class="ico" aria-hidden="true"><use href="#i-x"></use></svg></button>
+ </div>
+ <div class="lp-work" id="lpWork">
+  <div class="lp-views">
+   <div class="lp-tools" role="group" aria-label="影像工具">
+    <div id="lpTools" class="lp-switch" role="group" aria-label="编辑工具">
+     <button data-tool="pick" aria-pressed="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="7"/><path d="M12 2v6m0 8v6M2 12h6m8 0h6"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg>定位</button><button data-tool="add"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="7.5"/><path d="M14 18h8m-4-4v8"/></svg>加球</button>
+     <button data-tool="move"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12h20M12 2v20M8.5 5.5 12 2l3.5 3.5m0 13L12 22l-3.5-3.5M5.5 8.5 2 12l3.5 3.5m13 0L22 12l-3.5-3.5"/></svg>移动</button><button data-tool="remove"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-tray"></use></svg>删除</button>
+    </div>
+    <button class="outline small" id="lpUndo" title="撤销上一次编辑"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-undo"></use></svg>撤销</button>
+    <div class="lp-framing" role="group" aria-label="视野">
+     <button class="outline small" id="lpFit" title="适配完整影像"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-wide"></use></svg>全图</button>
+     <button class="outline small" id="lpFocus" title="定位并放大当前靶区"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-focus"></use></svg>聚焦靶区</button>
+    </div>
+    <div class="lp-window" role="group" aria-label="CT 调窗">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor" stroke="none"/></svg>
+      <select id="lpPreset" aria-label="预设窗"><option value="540,50">默认窗</option><option value="400,40">软组织</option><option value="1500,-600">肺窗</option><option value="1800,400">骨窗</option><option value="">自定义</option></select>
+      <label>窗宽 <input id="lpWW" type="number" value="540" min="1" max="65536"></label>
+      <label>窗位 <input id="lpWL" type="number" value="50" min="-32768" max="32767"></label>
+    </div>
+   </div>
+   <div class="lp-grid" id="lpGrid" role="group" aria-label="影像视图">
+    <div class="lp-tile"><canvas id="lpView0" aria-describedby="lpCaption0 lpPosition" aria-keyshortcuts="ArrowUp ArrowDown R" aria-label="轴位 · XY" tabindex="0"></canvas><span class="lp-tile-name">轴位 · XY</span><span class="lp-caption" id="lpCaption0"></span></div>
+    <div class="lp-tile"><canvas id="lpView1" aria-describedby="lpCaption1 lpPosition" aria-keyshortcuts="ArrowUp ArrowDown R" aria-label="冠状位 · XZ" tabindex="0"></canvas><span class="lp-tile-name">冠状位 · XZ</span><span class="lp-caption" id="lpCaption1"></span></div>
+    <div class="lp-tile"><canvas id="lpView2" aria-describedby="lpCaption2 lpPosition" aria-keyshortcuts="ArrowUp ArrowDown R" aria-label="矢状位 · YZ" tabindex="0"></canvas><span class="lp-tile-name">矢状位 · YZ</span><span class="lp-caption" id="lpCaption2"></span></div>
+    <div class="lp-tile"><canvas id="lpView3" aria-describedby="lpCaption3 lpPosition" aria-keyshortcuts="ArrowUp ArrowDown R" aria-label="三维视图 · 拖动旋转" tabindex="0"></canvas><span class="lp-tile-name">三维视图</span><span class="lp-caption" id="lpCaption3"></span></div>
+   </div>
+   <div id="lpPosition"></div>
+   <div class="lp-footer" role="group" aria-label="叠加显示与缩放">
+    <label><input type="checkbox" id="lpSkin" checked>体表</label>
+    <label title="用抽样曲面辅助定位，取消后显示点云。布球和计分使用原始掩膜。"><input type="checkbox" id="lpSurface" checked>三维曲面</label>
+    <label><input type="checkbox" id="lpLabels" checked>球序</label>
+    <label><input type="checkbox" id="lpShells">球壳</label>
+    <label title="只对冠状位和矢状位插值，不改变布球边界或计分"><input type="checkbox" id="lpSmooth" checked>平滑轮廓</label>
+    <label>放大 <input type="range" id="lpZoom" min="1" max="15" step=".1" value="1"></label>
+   </div>
+  </div>
+  <div class="lp-side" role="region" aria-label="方案设置">
+   <details id="lpVersions" class="lp-disclosure">
+    <summary><span class="lp-version-summary"><span>切换方案</span><strong id="lpActiveName"></strong></span></summary>
+    <div class="lp-fields">
+   <div class="lp-row"><label for="lpHistory">版本</label><select aria-label="已保存方案版本" id="lpHistory"></select><button class="outline small" id="lpLoad">载入</button><button class="outline small" id="lpNew">新建</button></div>
+   <div class="lp-row"><label for="lpName">名称</label><input id="lpName" aria-label="方案名" maxlength="80" placeholder="方案名称"><button class="outline small" id="lpCopy">另存副本</button></div>
+    </div>
+   </details>
+   <div class="lp-row"><label for="lpOwner">当前靶区</label><select id="lpOwner"></select></div>
+   <div class="lp-switch" id="lpTabs" role="group" aria-label="方案参数"><button data-tab="pattern">布球</button><button data-tab="ball">单球</button><button data-tab="source">射束</button><button data-tab="shell">统计</button></div>
+   <div class="lp-scroll">
+    <section id="lpPattern" data-lp="pattern">
+     <div class="lp-cols"><label>排列方式<select id="lpKind"><option value="custom">手动或导入</option><option value="sc">简单立方 SC</option><option value="bcc">体心立方 BCC</option><option value="fcc">面心立方 FCC</option><option value="hcp">六方密堆 HCP</option><option value="random">随机约束</option></select></label>
+      <label>默认球径 · mm<input id="lpDiameter" type="number" min="0" step="any"></label></div>
+     <label>边界约束<select id="lpBoundary"><option value="inside">完整球体在靶区内 · 允许相切</option><option value="inset">球面额外内缩</option><option value="center">只要求球心在靶区内</option></select></label>
+     <label id="lpInsetBox">额外内缩 · mm<input id="lpInset" type="number" min="0" step="any"></label>
+     <div class="lp-cols" id="lpSpacingRow"><label>间距设置<select id="lpSpacingMode"><option value="basic">基础</option><option value="advanced">高级</option></select></label>
+     <label id="lpSpacingBox">球心距 · mm<input id="lpSpacing" type="number" min="0" step="any"></label></div>
+     <div id="lpAdvanced">
+      <label>三轴间距 X Y Z · mm<input id="lpPitch" placeholder="26 26 26"></label>
+      <label>交替层偏移 X Y · mm<input id="lpShift" placeholder="0 0"></label>
+     </div>
+     <label id="lpGapBox">最小球面间距 · mm<input id="lpGap" type="number" min="0" step="any"></label>
+     <div id="lpAuto">
+      <div class="lp-cols"><label>靶区球数上限<input id="lpCount" type="number" min="1" max="64"></label>
+      <label id="lpSeedBox">随机种子<input id="lpSeed" type="number" min="0"></label></div>
+      <label id="lpAnchorBox">晶格原点 · 相对 mm<input id="lpAnchor" placeholder="留空使用靶区包围盒中心"></label>
+      <button class="primary" id="lpGenerate" title="只重排当前靶区未锁定的球。全病例最多 64 球，球数上限包含锁定球。">自动布球</button>
+     </div>
+     <details id="lpImportBox" class="lp-disclosure">
+      <summary>导入球心表</summary>
+      <div class="lp-fields">
+      <select id="lpFormat" aria-label="坐标系"><option value="fcsv">FCSV · LPS 绝对坐标</option><option value="lps">CSV · LPS 绝对坐标</option><option value="relative">CSV · CT 中心相对坐标</option></select>
+      <details><summary>坐标表格式</summary><p>CSV 每行使用 x,y,z，后面可加 diameter_mm,beam_mm,weight。FCSV 可在 desc 列指定 GTV=靶区名称。导入后默认锁定。</p></details>
+      <input id="lpFile" type="file" accept=".csv,.fcsv,.txt" aria-label="球心表">
+      <textarea id="lpText" aria-label="球心表内容" rows="3" placeholder="选择文件或粘贴球心表"></textarea>
+      <button id="lpImport" class="outline">追加导入</button>
+      </div>
+     </details>
+    </section>
+    <section data-lp="ball" hidden>
+     <label>方案内球序<select id="lpBall"></select></label>
+     <div id="lpDetail"></div>
+     <label>球心坐标 · 相对 CT 中心 mm<input id="lpXYZ" placeholder="X Y Z"></label>
+     <div class="lp-row"><button class="outline small" id="lpFromCursor">取十字线坐标</button><button class="outline small" id="lpAdd">按坐标加球</button></div>
+     <div class="lp-cols"><label>单球直径 · mm<input type="number" id="lpOneD" min="0" step="any" placeholder="跟随靶区"></label>
+     <label>独立束径 · mm<input type="number" id="lpOneB" min="0" step="any" placeholder="沿用射束设置"></label></div>
+     <label>自定义光子权重<input type="number" step="any" id="lpWeight" min="0"></label>
+     <label><input type="checkbox" id="lpLocked"> 重新布球时锁定此球</label>
+     <button id="lpDiscardBall" class="outline small" hidden>撤回未应用的单球编辑</button>
+     <div class="lp-row"><button id="lpUpdate" class="primary" title="手动修改后默认锁定。清空单球直径或束径即可恢复跟随。">更新选中球</button><button id="lpRemove" class="danger">删除此球</button></div>
+    </section>
+    <section data-lp="source" hidden>
+     <div class="lp-row lp-path-header"><strong>科研圆束</strong><label><input type="checkbox" id="lpPathVisible" checked> 预览路径</label></div>
+     <label>照射方向<select id="lpMode"><option value="preset">24 个共面方向 · XZ</option><option value="sweep">连续旋转 · 非共面 / 多弧</option><option value="arc">自定义共面角度</option><option value="vectors">三维向量与权重</option></select></label>
+     <label>光子能谱<select id="lpSpectrum"><option value="6mv">常规 6 MV</option><option value="6fff">无均整器 6 MV</option><option value="mono">单能 6 MeV</option><option value="custom">自定义能谱</option></select></label>
+     <label id="lpSpectrumBox">每行能量 keV,光子数权重<textarea id="lpEnergy" rows="4" placeholder="500,1&#10;2000,3&#10;6000,1"></textarea>能量按升序输入，25～10,000 keV，共 2～128 行。</label>
+     <div class="lp-row"><select id="lpPathPreset" aria-label="科研路径模板"></select><button type="button" id="lpUsePath" class="outline small">套用</button></div>
+     <div id="lpTrace">
+      <div class="lp-row"><select id="lpTraceArc" aria-label="预览弧"></select><output id="lpTraceLabel"></output></div>
+      <div class="lp-row"><button type="button" class="outline small" id="lpTracePlay">回放</button><input type="range" aria-label="路径位置" min="0" max="1000" value="0" id="lpTraceAt"><label id="lpOtherArcs" hidden><input type="checkbox" id="lpTraceAll" checked> 全部弧</label></div>
+     </div>
+     <details id="lpResearch" class="lp-disclosure">
+      <summary>晶格优化与路径筛选</summary>
+     <div class="lp-row lp-path-actions"><button type="button" id="lpOptimize" class="outline small" aria-haspopup="dialog" aria-controls="influenceDialog"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-setup"></use></svg>晶格优化</button><button type="button" id="lpScreen" class="outline small" aria-haspopup="dialog" aria-controls="lpCompare"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-split"></use></svg>路径筛选</button></div>
+     </details>
+     <label><input id="lpLinked" type="checkbox"> 射束直径跟随各球直径</label>
+     <label id="lpBeamBox">统一束径 · mm<input type="number" id="lpBeam" step="any" min="0"></label>
+     <label>各球光子分配<select id="lpFluence"><option value="equal">等光子数</option><option value="area">按射束截面积</option><option value="custom">按每球自定义权重</option></select></label>
+     <div id="lpSweepBox" hidden>
+      <div id="lpQuickArcs" class="lp-row">
+       <button type="button" class="outline" data-band="0">共面</button>
+       <button type="button" class="outline" data-band="60">非共面 ±60°</button>
+       <button type="button" class="outline" data-band="90">全球面</button>
+      </div>
+      <div class="lp-row" id="lpArcPick" hidden><button type="button" id="lpArcPrev" aria-label="编辑上一弧">‹</button><select id="lpEditArc" aria-label="编辑弧"></select><button type="button" id="lpArcNext" aria-label="编辑下一弧">›</button></div>
+      <div id="lpArcs"></div>
+      <div class="lp-row"><button type="button" class="outline" id="lpAddArc">＋ 添加弧</button><span id="lpShares"></span></div>
+      <details><summary>角度与强度</summary><p>从平面第二轴正向起算，正转朝第一轴。倾角让指定方位向剩余坐标轴正向抬升，仰角相对倾斜后的平面设置。仰角范围按立体角均匀采样，回放显示中线，虚线为上下界。</p>
+      <p>各弧先按相对权重分配光子。弧内按行进顺序等分角度，例如 1 2 0 1 表示四段占 25%、50%、0%、25%。留空均匀，合计最多 32 个非零区间。</p></details>
+     </div>
+     <div id="lpArcBox" class="lp-cols"><label>方向数量<input type="number" min="1" max="720" id="lpAngles"></label><label>起始角 · °<input id="lpOffset" type="number" step="any"></label></div>
+     <label id="lpVectorsBox">每行 LPS 传播方向 X,Y,Z,权重<textarea id="lpVectors" rows="4" placeholder="1,0,0,1&#10;0,-1,0,2"></textarea></label>
+     <details><summary>理想路径与医院计划</summary><p>理想平行圆束按光子数分配权重。三维线条表示入射方向，切面显示选中球的当前束截面。路径回放按角度展示，未建模机架速度、机械限位或 MLC。医院计划请在计划回放中查看。</p></details>
+    </section>
+    <section data-lp="shell" hidden>
+     <label>球外统计<select id="lpSampling"><option value="fixed">固定厚度 · 5 与 2.5 mm</option><option value="scaled">等比例 · R 至 2R 至 2.5R</option><option value="custom">自定义范围</option></select></label>
+     <label id="lpRangeBox">距球面的起止距离 · mm<textarea id="lpRanges" rows="5" placeholder="0,5&#10;5,7.5"></textarea>每行一个区间，可留间隔，最多 16 层。</label>
+     <label>近邻中点统计半径 · mm<input id="lpMiddle" type="number" step="any" min="0"></label>
+     <details><summary>统计规则</summary><p>同靶区球对参与近邻统计，跨靶区只检查间距。重叠球壳逐球计入，合并时取体素并集。中点不能代表连线实际谷值。</p></details>
+    </section>
+    <section id="lpReview"></section>
+   </div>
+  </div>
+ </div>
+ <div class="lp-bar">
+  <div role="status" aria-live="polite" id="lpStatus"></div>
+  <button id="lpCheck" class="outline"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>检查方案</button>
+  <button id="lpSave" class="primary"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 3h12l5 5v13H3V3h1Zm3 0v6h9V3M7 21v-8h10v8"/></svg>保存并应用</button>
+ </div>
+</dialog>
+<dialog id="influenceDialog" aria-labelledby="ifTitle" aria-describedby="ifNote">
+ <header>
+  <div><h2 id="ifTitle"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-setup"></use></svg>晶格优化</h2><span id="ifName"></span></div>
+  <span id="ifNote" class="if-badge">理想圆束 · 设备未核验</span>
+  <button type="button" id="ifClose" aria-label="关闭晶格优化"><svg class="ico" aria-hidden="true"><use href="#i-x"></use></svg></button>
+ </header>
+ <div class="if-layout">
+  <aside>
+   <nav aria-label="优化类型">
+    <button type="button" id="ifWeight" aria-pressed="true">权重优化</button>
+    <button type="button" id="ifMove" aria-pressed="false">球位与直径</button>
+   </nav>
+   <fieldset id="ifParameters">
+    <div id="ifFit">
+     <div class="if-two">
+      <label>独立段数<input type="number" id="ifSegments" value="12" min="4" step="4" max="100"></label>
+      <label>起始种子<input type="number" id="ifSeed" min="1" max="1000000000" step="1"></label>
+     </div>
+     <output id="ifPhotons"></output>
+    </div>
+    <div id="ifAdjust" hidden>
+     <label>未锁定球<select id="ifSphere"></select></label>
+     <div class="if-two">
+      <label>位移步长 · mm<input type="number" id="ifShift" value="1" min="0" step="any" max="50"></label>
+      <label>球径步长 · mm<input type="number" id="ifDiameter" value="1" min="0" step="any" max="50"></label>
+     </div>
+    </div>
+    <section id="ifOrganPanel">
+     <div class="if-heading"><b>器官</b><span>统计</span><span>避让</span></div>
+     <div id="ifOrgans"></div>
+     <label>最小表面间距 · mm<input type="number" id="ifMargin" value="0" min="0" max="100" step="any"></label>
+    </section>
+   </fieldset>
+   <div id="ifSideActions">
+    <button type="button" class="if-primary" id="ifInspect">检查范围与用量</button>
+    <button type="button" id="ifPrevious" hidden>查看上次筛选</button>
+   </div>
+  </aside>
+  <section class="if-view">
+   <div id="ifTop"><h3 id="ifSection">筛选基线</h3><span id="ifMeta"></span></div>
+   <div id="ifProgress" hidden>
+    <div><b id="ifCount"></b><span id="ifPercent"></span></div>
+    <progress id="ifBar" aria-labelledby="ifCount" max="100" value="0"></progress>
+    <button type="button" id="ifStop">停止并保留进度</button>
+   </div>
+   <div id="ifContent"></div>
+   <div id="ifActions"></div>
+  </section>
+ </div>
+ <footer><span id="ifMessage" role="status" aria-live="polite"></span></footer>
+</dialog>
+<dialog id="lpCompare" aria-labelledby="lpCompareTitle" aria-describedby="lpCompareNote">
+ <div class="dialog-head">
+  <h2 id="lpCompareTitle"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-split"></use></svg>射束路径筛选</h2>
+  <span id="lpCompareNote">仅预测几何覆盖 · 未计算剂量或核验设备可达性</span>
+  <button type="button" id="lpCompareClose" class="icon" aria-label="关闭筛选"><svg class="ico" aria-hidden="true"><use href="#i-x"></use></svg></button>
+ </div>
+ <div class="dialog-body">
+  <div class="lp-screen-tools">
+   <select id="lpCompareOwner" aria-label="查看靶区"></select>
+   <span id="lpCompareMeta"></span>
+   <label><input type="checkbox" id="lpCompareAll"><span id="lpCompareCount"></span></label>
+  </div>
+  <p id="lpCompareWarning" role="status" hidden></p>
+  <div class="lp-screen-scroll" role="region" aria-label="路径对照表" tabindex="0">
+   <table aria-label="同一靶区的射束路径几何对照">
+    <thead><tr><th scope="col">路径</th><th scope="col">核心 P10</th><th scope="col">较基准</th><th scope="col">方向差 ↓</th><th scope="col">中点比 P90</th><th scope="col">无直射</th></tr></thead>
+    <tbody id="lpCompareRows"></tbody>
+   </table>
+  </div>
+  <div id="lpCompareDetail" aria-live="polite"></div>
+  <details id="lpCompareHelp"><summary>指标与取样</summary>
+   <p>核心 P10 反映直射覆盖较低的球核。变化百分比以同靶区的 24 向 XZ 为基准。</p>
+   <p>中点比为近邻中点区覆盖除以两端球核平均覆盖。方向差取各方向中点比中位数的极差，越小越均匀。无直射指未命中的中点区数量。</p>
+   <p>同靶区内连接近邻，所有球均参与直射计算。入选路径根据各靶区方向差、球核覆盖和中点比综合筛选。</p>
+   <p id="lpCompareGrid"></p>
+  </details>
+ </div>
+ <div class="dialog-foot">
+  <span id="lpCompareChoice"></span>
+  <button type="button" class="outline" id="lpCompareBack">返回编辑</button>
+  <button type="button" class="primary" id="lpCompareApply" disabled>写入草稿</button>
+ </div>
+</dialog>
+<dialog id="pointDialog" class="wide" aria-labelledby="pointHeading">
+ <div class="dialog-head">
+   <h2 id="pointHeading">球心坐标</h2>
+   <button class="icon" data-close aria-label="放弃修改并关闭"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-x"></use></svg></button>
+ </div>
+ <div class="dialog-body">
+   <p>以水箱中心为原点，单位为毫米。可设置 2～64 个球心，每轴范围为 −130 到 130，球心间距至少 25.9。人体 CT 项目不能在此编辑：球心由导入时按 CT 网格边界核对，须距网格边界至少 12.5 毫米。</p>
+   <div class="row toolset">
+     <button id="readCsv" class="outline"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-in"></use></svg>导入 CSV</button>
+     <button id="saveCsv" class="outline"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-out"></use></svg>导出 CSV</button>
+     <button id="addPoint" class="outline"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-plus"></use></svg>添加球心</button>
+   </div>
+   <p class="sub">CSV 首行应为 <code>x_mm,y_mm,z_mm</code>。只使用相对坐标，勿写入姓名或病历号。</p>
+   <div class="tablebox">
+     <table id="coordinates">
+       <thead><tr><th scope="col">球心</th><th scope="col">X</th><th scope="col">Y</th><th scope="col">Z</th><th scope="col">删除</th></tr></thead>
+       <tbody id="rows"></tbody>
+     </table>
+   </div>
+   <p id="pointStatus" aria-live="polite"></p>
+   <p id="pointError" class="error" role="alert" hidden></p>
+ </div>
+ <div class="dialog-foot">
+   <button data-close class="outline">取消</button>
+   <button id="applyPoints" class="primary">应用坐标</button>
+ </div>
+</dialog>
+<dialog id="optionsDialog" aria-labelledby="optionsHeading">
+ <div class="dialog-head">
+   <h2 id="optionsHeading">更多参数</h2>
+   <button class="icon" data-close aria-label="放弃修改并关闭"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-x"></use></svg></button>
+ </div>
+ <div class="jump-row" aria-label="定位到参数分组">
+   <button data-jump="seed">计算</button><button data-jump="dosePitch">剂量网格</button>
+   <button data-jump="studyStorage">逐批保存</button><button data-jump="outputPath">输出</button>
+ </div>
+ <div class="dialog-body">
+   <label for="seed" class="label">随机种子</label>
+   <div class="seed-row">
+     <input type="number" min="1" max="1000000000" step="1" id="seed" inputmode="numeric">
+     <button id="random" class="outline"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-random"></use></svg>换一个</button>
+   </div>
+   <p class="sub block">保留相同种子和参数可重复一组输入。需要独立样本时，请换一个种子。</p>
+   <label class="label" for="threads">CPU 参考线程数</label>
+   <input type="number" min="1" max="16" step="1" id="threads" inputmode="numeric">
+   <p class="sub block">1～16 个线程，仅在使用 CPU 时生效。</p>
+   <p id="fixedGrid" class="info-box" hidden>当前模型使用固定的 1 mm 剂量网格。载入原生 CT 后可独立设置剂量间距和计分范围。</p>
+   <section id="doseOptions" class="block" hidden>
+     <label class="label" for="doseMode">计分方式 · 全 CT 输运</label>
+     <select id="doseMode">
+       <option value="study">只按所选网格计分 · 支持续算</option>
+       <option value="reference">原生计分与独立网格对照 · 兼容历史</option>
+     </select>
+     <label class="label" for="dosePitch">剂量网格间距 · mm</label>
+     <select id="dosePitch">
+       <option value="native">与原始 CT 一致</option>
+       <option value="0.5">0.5 × 0.5 × 0.5</option>
+       <option value="1">1 × 1 × 1</option>
+       <option value="2">2 × 2 × 2</option>
+       <option value="custom">自定义三轴间距</option>
+     </select>
+     <div id="doseSteps" class="dose-steps" hidden>
+       <label>X<input type="number" step="any" min="0" id="doseX"></label>
+       <label>Y<input type="number" step="any" min="0" id="doseY"></label>
+       <label>Z<input type="number" step="any" min="0" id="doseZ"></label>
+     </div>
+     <label class="inline dose-toggle"><input type="checkbox" id="doseLocal">设置局部计分范围</label>
+     <div id="doseBounds" hidden>
+       <p class="sub">以 CT 中心为原点，单位 mm。从下界起算，末格只计上界内的体积。</p>
+       <div class="dose-bounds">
+         <span></span><span>下界（含）</span><span>上界（不含）</span>
+         <span>X</span><input aria-label="X 下界" type="number" step="any" id="minX"><input aria-label="X 上界" type="number" step="any" id="maxX">
+         <span>Y</span><input aria-label="Y 下界" type="number" step="any" id="minY"><input aria-label="Y 上界" type="number" step="any" id="maxY">
+         <span>Z</span><input aria-label="Z 下界" type="number" step="any" id="minZ"><input aria-label="Z 上界" type="number" step="any" id="maxZ">
+       </div>
+     </div>
+     <div id="studySettings">
+       <label class="label" for="studyStorage">逐批数据保存</label>
+       <select id="studyStorage">
+         <option value="standard">标准 · 所有 GTV 外扩及晶格统计区域</option>
+         <option value="compact">精简 · 只保留预设区域逐批汇总</option>
+         <option value="full">完整研究 · 所有计分体素</option>
+       </select>
+       <p class="sub">均保留三维剂量和预设区域误差。事后新增区域需要完整逐批数据才能复算误差。</p>
+       <div id="selectionSettings">
+         <label class="label" for="studyMargin">GTV 保存外扩 · mm</label>
+         <input id="studyMargin" value="10" type="number" min="0" step="any">
+         <div id="studyOrgans"></div>
+         <details><summary>额外保存的长方体范围</summary>
+          <label class="sub" for="studyBoxes">相对于 CT 中心，每行按 X、Y、Z 顺序填写六个边界值（下界 上界），单位 mm。</label>
+          <textarea id="studyBoxes" rows="2" placeholder="-15 15 -20 20 -10 10"></textarea>
+         </details>
+       </div>
+       <details><summary>分区域相对标准误目标</summary>
+         <p class="sub">输入百分数。GTV、各晶格区域及勾选器官参与停止判定，局部覆盖无法满足全区域目标。固定包数模式仅报告结果。</p>
+         <div id="studyLimits"></div>
+       </details>
+       <div id="studyPacketSettings">
+       <label for="studyPackets" class="label">分段基准包数 · 100 的倍数</label>
+       <input id="studyPackets" value="100" type="number" min="100" max="8000" step="100">
+       <p class="sub">每 50 包一批，末段至少两批。自适应从 600 包开始，每 100 包检查一次。单段包数影响临时内存和续算频率。</p>
+       </div>
+       <button type="button" id="studyEstimate" class="outline">按实际范围估算存储</button>
+       <p class="sub" aria-live="polite" id="studyBudget"></p>
+     </div>
+     <div class="dose-estimate" aria-live="polite">
+       <strong id="doseShape"></strong>
+       <p id="doseCost" class="sub"></p>
+       <p id="doseNote" class="sub"></p>
+       <p id="doseIssue" class="error" role="alert" hidden></p>
+     </div>
+     <div id="doseWarning" role="alert" hidden>
+       <p id="doseCoverage"></p>
+       <button type="button" class="outline" id="doseExpand">扩大到完整 CT</button>
+     </div>
+   </section>
+   <label class="inline" for="saveGrid"><input type="checkbox" id="saveGrid">额外保留原始三维沉积能量</label>
+    <p class="sub" id="energyNote">默认保存剂量与报告。勾选后每端另存约 216 MB 的双精度原始网格。</p>
+   <div class="info-box">
+     <strong>结果位置</strong><p class="path" id="outputPath"></p>
+   </div>
+   <p class="error" id="optionError" role="alert" hidden></p>
+ </div>
+ <div class="dialog-foot">
+   <button data-close class="outline">取消</button>
+   <button class="primary" id="applyOptions">应用参数</button>
+ </div>
+</dialog>
+<dialog id="evaluation" aria-label="剂量评价"></dialog>
+<dialog id="historyDialog" class="wide" aria-labelledby="historyHeading">
+ <div class="dialog-head">
+   <h2 id="historyHeading">运行记录</h2>
+   <button class="icon" data-close aria-label="关闭运行记录"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-x"></use></svg></button>
+ </div>
+ <div class="dialog-body">
+   <div class="historyFilter"><label class="finder"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg><input id="jobFilter" type="search" placeholder="筛选病例、参数、日期或任务编号" aria-label="筛选运行记录" autocomplete="off"></label>
+     <select id="jobState" aria-label="筛选任务状态"><option value="">所有状态</option><option value="running">运行中</option><option value="paused">已暂停</option><option value="complete">已完成</option><option value="error">失败</option><option value="cancelled">已取消</option></select>
+   </div>
+   <p id="filteredCount" role="status" class="sub" hidden></p>
+   <p class="sub">“继续计算”从上次保存处接着算。“载入参数”会复制设置和随机种子。CT 独立计分任务的输入和计算版本相同时，可复用核验通过的原报告。需要独立样本时，请在“更多参数”里更换种子。</p>
+   <div id="compareBar" hidden>
+     <div class="row"><strong>多次计算对照</strong>
+       <button type="button" class="outline" id="clearCompared">清空选择</button>
+       <a id="compareLink" class="btn primary" target="_blank" rel="noopener noreferrer" hidden>打开对照表</a>
+     </div>
+     <p id="compareNote" class="sub" aria-live="polite"></p>
+   </div>
+   <div id="records"></div>
+   <p id="historyError" class="error" role="alert" hidden></p>
+ </div>
+</dialog>
+<dialog id="envDialog" aria-labelledby="envHeading">
+ <div class="dialog-head">
+   <h2 id="envHeading">本机计算环境</h2>
+   <button class="icon" data-close aria-label="关闭环境信息"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-x"></use></svg></button>
+ </div>
+ <div class="dialog-body">
+   <div class="info-box"><b id="envState"></b><p id="envInfo" class="path"></p></div>
+   <p class="sub">环境检查不会运行正式模拟。首次使用或程序更新后，启动任务可能需要额外时间编译。</p>
+   <p id="envError" class="error" role="alert" hidden></p>
+ </div>
+ <div class="dialog-foot">
+   <button data-close class="outline">关闭</button>
+   <button class="primary" id="doctor">重新检查</button>
+ </div>
+</dialog>
+<dialog id="helpDialog" class="wide" aria-labelledby="helpHeading">
+ <div class="dialog-head">
+   <h2 id="helpHeading">第一次使用</h2>
+   <button class="icon" data-close aria-label="关闭使用说明"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-x"></use></svg></button>
+ </div>
+ <div class="dialog-body prose">
+   <ol>
+     <li><b>病例</b>　从左侧导入 DICOM 文件夹，或选择已有病例。仅有 CT 时可直接浏览四视图。也可以在右侧切换至水箱或分层模型。</li>
+     <li><b>计划</b>　核对球心与射束。打开「开始布球」或「编辑布球」，可从「切换方案」载入已保存的版本。在水箱中可选预设、编辑或导入球心坐标。</li>
+     <li><b>计算</b>　选择 GPU 或 CPU，核对光子数和计分范围后手动开始。若已暂停，点「继续计算」，核对任务信息后确认。</li>
+     <li><b>评价</b>　参数匹配时会选中对应结果。也可手动选一条记录，查看剂量分布、峰谷统计或原始报告。其他任务在右上方的「运行记录」。</li>
+   </ol>
+   <h3>大样本与断点续算</h3>
+   <p>点击“1 亿”“10 亿”或“100 亿”，程序按球心数把目标向上取整到可用的包数。也可手填，最多 1,100,000 包。勾选提前停止时，这个数是计算上限。</p>
+   <p>日常模拟选 GPU 加速，程序根据模型、计分和停止条件自动调度。CPU 使用 Geant4。旧对照任务可在运行记录中查看，续算沿用原设置。</p>
+   <p>超过 8,000 包时，自动开启“分段续算”。其它小任务也可手动开启。各段使用不同的种子，逐段合并能量和统计量。每段完成后更新累计剂量、相对标准误和预计剩余时间。首段完成前暂时没有误差或用时估计。</p>
+   <p>需要离开时点“保存后暂停”或“本段后暂停”，看到“已暂停”后再退出或关机。若立即取消或意外中断，未保存的部分需要重算。重新打开工作台，可在「计算」中继续匹配的暂停任务。其他任务可从「运行记录」继续。最后一段如已算完，程序会直接保存报告。</p>
+   <p>计算程序升级后，旧版进度不能与新版混合。要用新版本重算，可在旧任务旁点「载入参数」，核对后再启动。原任务的文件会保留。</p>
+   <p>在「科研工具 → 批量实验」中选择多个病例、方案、网格和重复种子。可按包数、每个种子的目标光子数或所有种子合计的目标光子数登记。先预览每端的实际计划量及存储估算，再登记和启动。</p>
+   <p>从旧对照记录载入参数后，先选 GPU 或 CPU 再新建计算。原记录中的两端数据与差异保留在原报告内。</p>
+   <h3>如何查看模型</h3>
+   <p>拖动预览图旋转视角，按住 Shift 拖动可平移。点击球心查看位置，重叠时重复点击可切换。正交视图会把不同深度的球心投到同一平面。若想看水箱边界，请切换到完整水箱。</p>
+   <p>当预览图获得键盘焦点时，方向键可旋转，加减键可缩放，方括号可切换球心，Home 键可重置视角。观察方向不会改变实际照射方向。</p>
+   <h3>每次计算检查什么</h3>
+   <p>已完成的独立计分任务可在「评价 → 剂量对比」中按患者坐标联动查看同一病例的两份结果、差图和 DVH。斜纹表示未计分。可在原始结构之外新增球形、球壳或长方体重算均值。要重算新增区域的标准误，需有完整的区域覆盖和逐批体素数据。</p>
+   <p>在完成的人体任务旁点“原始剂量图”，左侧显示原始剂量，右侧可选同一任务的 CT 叠加或同一病例、同一布点和能谱的其他任务。勾选“标出靶内零值”后，粉色格子代表该次模拟在此处没有记录到沉积剂量。不同任务的对照只用来观察分布，定量比较须先核对两组的入射光子和计分条件。</p>
+   <p>默认球径为 10 mm，固定厚度模式下内壳从球面向外 5 mm，外壳再向外 2.5 mm。布球方案可修改球径和统计范围。近邻配对限于同一靶区，并列时都连接。几何中点与沿连线找到的谷值分别报告。</p>
+   <p>按误差提前停止要求连续两次达标。默认分区相对标准误目标为 1.25%，单球核心、球壳和中点目标为 5%。独立计分任务允许分区域设置目标，并可选择参与检查的器官。即使达到统计要求，两套物理模型也可能存在剂量差异。到包数上限后要看报告是否达标。</p>
+   <p>分段任务在累计 600 包和 700 包时开始检查，之后每段检查一次。所有计算端连续两次都达标才会提前结束。累计趋势中各点都包含之前的样本，不能当作独立的多次实验。</p>
+   <h3>如何导入自己的数据</h3>
+   <p>点“导入文件夹”，选择含 CT 和放疗文件的上级目录。多组匹配时在“影像配对”中选择一组。软件按轮廓名称和类型预选靶区与器官，需要修改时点“核对与调整”。核对主靶区后点“确认导入”。球心表可以留空。</p>
+   <p>导入配套 RTSTRUCT、RTPLAN 和 RTDOSE 后，点击影像上方的「医院计划」，可回放控制点并查看医院原始剂量。旧病例可重新选择完整文件夹补充数据。机型与实测参数通过验证前不启用医院计划重算。手动指定原图、结构集或标定表时请选择“手动导入 / 高级”。</p>
+   <p>从左侧切换病例。在「计划」中设置布球和射束，在「计算」中设置剂量网格。按 Ctrl + K 搜索功能，展开预览后按 Esc 恢复布局。</p>
+   <p>底栏显示第 0 张 NVIDIA 显卡的整卡占用，包含其他程序。分段任务的速度按最近已核验的光子数和耗时计算，包含核验与保存。暂无读数时显示“—”。点“详细进度”查看累计曲线。</p>
+   <div id="caseHelp" hidden>
+   <h3>本机 CT 数据</h3>
+    <p>导入文件夹后即可浏览轴位、冠状位、矢状位和三维。滚轮切层，按 Ctrl 滚动可缩放，中键拖动可平移，双击切换单视图。左侧“结构集”可按名称筛选，点击名称定位。眼睛图标可显示或隐藏筛选出的轮廓。影像下方的「平滑轮廓」只改变显示，原始 ROI 和剂量计算保持不变。</p>
+    <p>只有 CT 时仅可浏览。导入配对的 RTSTRUCT 和有效靶区后，在「计划」中点击「开始布球」或「编辑布球」，可逐靶区编辑球心、锁定位置并保存版本。相对坐标以影像盒中心为原点，LPS 为患者坐标。X、Y、Z 正方向依次为患者左、后、头侧。切片与输出留在本机。</p>
+    <p>原生 CT 保留原始材料网格，剂量网格默认与 CT 一致，支持 0.5、1、2 mm 或自定义三轴间距。完整 CT 都参与输运，计分可限定局部范围。旧版固定 300 mm 立方、1 mm 网格作为精度实验选项保留。旧版 3/6 mm 结果仍可只读查看。</p>
+   </div>
+   <h3>分层模型</h3>
+   <p>水箱以原点为中心，边长 300 mm。三个方盒的 X、Y 范围都是 −110～110 mm。Z 方向由下至上依次为合成含气肺（−80～−25 mm）、软组织（−20～20 mm）和皮质骨（25～65 mm）。间隙仍为水。球心处的材料不一定覆盖整个球壳。</p>
+   <p class="sub">预览只显示几何位置和材料。请妥善保管相对坐标及本机输出。</p>
+ </div>
+</dialog>
+<dialog id="confirmDialog" aria-labelledby="confirmTitle">
+ <div class="dialog-head">
+   <h2 id="confirmTitle"></h2>
+   <button class="icon" data-close aria-label="关闭确认"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-x"></use></svg></button>
+ </div>
+ <div class="dialog-body">
+   <p id="confirmText"></p>
+   <p id="confirmError" class="error" role="alert" hidden></p>
+ </div>
+ <div class="dialog-foot">
+   <button data-close class="outline" autofocus>返回</button>
+   <button id="confirmAction" class="primary"></button>
+ </div>
+</dialog>
+</body>
+</html>

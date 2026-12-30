@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; @@CONNECT@@base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>晶格峰谷研究 · LatticeMC</title>
+<style>@@STYLE@@</style>
+</head>
+<body>
+<header>
+  <nav>
+    <div class="brand"><span class="logo">L</span>LatticeMC <span>晶格研究</span></div>
+    <div class="actions" id="export" hidden><button id="csv">导出 CSV</button><button id="json">统计 JSON</button></div>
+  </nav>
+</header>
+<div id="load" class="panel" role="status" aria-live="polite">
+  <h2 id="loadTitle">正在准备晶格峰谷分析</h2>
+  <p id="loadMessage">核对已有结果并提取近邻连线。大型归档可能需要几分钟，不会重新执行模拟。</p>
+  <button id="retry" hidden>重新读取</button>
+  <noscript>请在允许本地 JavaScript 的浏览器中打开报告。</noscript>
+</div>
+<main hidden>
+  <div class="heading">
+    <div><p class="tag" id="source"></p><h1>晶格峰谷与方向差异</h1><p id="configuration"></p></div>
+    <label id="targetLabel">靶区 <select id="target" aria-label="选择靶区"></select></label>
+  </div>
+  <section id="directions" aria-label="各方向剂量剖面"></section>
+  <div id="empty" class="panel" hidden>此任务中没有同靶区的近邻球对。下方保留可用的球区与体积统计。</div>
+  <section id="explorer" class="panel">
+    <div class="row">
+      <div>
+        <h2 id="pairTitle"></h2>
+        <p id="pairGeometry"></p>
+      </div>
+      <div class="actions">
+        <button id="previous" aria-label="上一球对">‹</button>
+        <select id="pairSelect" aria-label="选择球对"></select>
+        <button id="next" aria-label="下一球对">›</button>
+      </div>
+    </div>
+    <div class="graph">
+      <div>
+        <div id="legend" class="row"></div>
+        <div id="curve" tabindex="0" aria-label="连线剂量。按左右键可逐点读取样本"></div>
+        <div id="readout" class="readout" aria-live="polite"></div>
+      </div>
+      <div id="metrics"></div>
+    </div>
+    <div id="stability"></div>
+  </section>
+  <section id="dataTable" class="panel">
+    <div class="row">
+      <h2>逐球对复核</h2>
+      <div class="actions">
+        <select id="sort" aria-label="排列顺序">
+          <option value="index">按球编号</option>
+          <option value="pvdr">峰谷比从高到低</option>
+          <option id="widthSort" value="width">PVDR 相对半宽从大到小</option>
+          <option id="cpuWidthSort" value="cpuWidth" hidden disabled>Geant4 相对半宽从大到小</option>
+          <option value="repeat">谷点重选率从低到高</option>
+          <option value="offset">谷点偏移绝对值从大到小</option>
+        </select>
+        <label class="check"><input type="checkbox" id="all"> 全部方向</label>
+      </div>
+    </div>
+    <div class="scroll"><table id="pairs"></table></div>
+    <p class="caption" id="tableNote"></p>
+  </section>
+  <section id="summary" class="panel">
+    <div class="row"><h2>方向对照</h2><span>同一靶区内各球对等权</span></div>
+    <div class="scroll"><table id="groups"></table></div>
+    <div id="ratios"></div>
+  </section>
+  <section class="panel">
+    <div class="row"><h2>靶区剂量</h2><span>µGy / 10⁶ 入射光子</span></div>
+    <div class="scroll"><table id="volumes"></table></div>
+    <p class="caption">VDR 取完整靶区体积剂量直方图的 D10% / D90%。连线峰谷比只描述两个球心之间的剂量变化。</p>
+    <h2 class="section">球心区域均匀性</h2>
+    <div class="scroll"><table id="cores"></table></div>
+    <p class="caption">离散系数按完整核心的质量加权均值计算，描述球间差异。最冷与最热按核心均值排序。</p>
+  </section>
+  <details class="panel" id="method">
+    <summary>指标定义与复核依据</summary>
+    <div id="methods"></div>
+    <ul>
+      <li>每颗球连接同靶区最近邻，等距并列全部保留，无向边去重。X、Y、Z 依照 CT 的坐标轴。斜向球对单独列出，方向向量在 JSON 内。</li>
+      <li>在真实计分体素中心间做三线性插值。最外半个体素保持中心值，计分范围以外不外推。采样步长小于体素宽度并不会提高实际分辨率。</li>
+      <li>PVDR 为两个核心内沿线采样峰值的平均值除以球面之间的最低样本剂量。谷位偏移以几何中点为零，朝第二颗球为正。谷宽以谷底与较低一侧峰值的半高度为界，沿线性插值寻找包含谷底的连续区段。</li>
+      <li>几何中点读数是一个插值点，中点球剂量按球内体素质量加权。只有同半径且完整覆盖时才计算方向间中点球剂量中位数之比。</li>
+      <li>有逐批体素时，按独立种子段有放回抽样。各球对和配对两端共用抽样权重，每轮重选两个峰和最低点。谷点重选率表示选中原最低采样点的次数占比，受采样间距及谷底形状影响。</li>
+      <li>区间为重抽样分布的 2.5% 和 97.5% 分位数，描述本任务中的统计波动，不涵盖模型或标定偏差。极值选择和低剂量分母可能增大偏差。各区间单独解释，不进行等效性或临床判定。</li>
+      <li>PVDR 95% 相对半宽取区间两端与该球对峰谷比的较大距离，除以峰谷比后用百分数表示。排序时较宽的区间在前，无法估计的球对排在末尾。配对相对差另列。</li>
+      <li>配对相对差为 GPU 数值除以 Geant4 数值再减一，按百分比表示。方向结果先分别取球对中位数，再计算差异。仅使用配置、几何和逐光子包摘要匹配的任务。</li>
+      <li>本报告核对所用文件的校验清单。完整历史归档复核仍由工作台执行。</li>
+    </ul>
+    <div id="hashes"></div>
+  </details>
+  <footer>仅供科研　·　只读分析　·　原始 ROI 与剂量保持不变</footer>
+</main>
+<script id="payload" type="application/json">@@DATA@@</script>
+<script>@@SCRIPT@@
+@@START@@</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "application_files": 1339,
+  "platform": "x64",
+  "resource_files": 15,
+  "sdk": "1.0.4443.33",
+  "target": "win-x64",
+  "version": "0.15.0-rc3"
+}
